@@ -13,10 +13,12 @@ MusicTools es una colección de herramientas interactivas para aprender música,
 ```
 index.html          Página de inicio: una tarjeta por herramienta
 assets/base.css     Tema compartido (variables de color, modo oscuro, .btn, .segmented, .card)
+assets/rhythm/      Módulos de ritmo compartidos: compases, acentos, programador de audio y clics
 <herramienta>/      Una carpeta por herramienta
   index.html
   style.css         Estilos propios de la herramienta
   *.js              Módulos ES (lógica pura separada de la interfaz)
+tests/              Pruebas de la lógica pura (node --test tests/*.test.mjs)
 .nojekyll           Evita que GitHub Pages procese el sitio con Jekyll
 .github/workflows/pages.yml  Publica el sitio en GitHub Pages en cada push a main
 ```
@@ -52,6 +54,12 @@ Luego entra a <http://localhost:8000/>. Antes de proponer un cambio, revisa:
 - Se ve bien en modo claro y en modo oscuro.
 - La consola del navegador no muestra errores.
 - La tarjeta de la página de inicio enlaza correctamente.
+
+Las pruebas de la lógica pura se ejecutan con Node, sin instalar nada:
+
+```sh
+node --test tests/*.test.mjs
+```
 
 ## Proponer cambios
 

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rueda de acordes · MusicTools</title>
+  <meta name="description" content="Rueda interactiva del círculo de quintas: acordes diatónicos, funciones armónicas, transporte y práctica." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Rueda de acordes</span>
+    <span class="spacer"></span>
+    <span class="muted small-label" id="notation-label">Notación</span>
+    <div class="segmented" id="notation" role="group" aria-labelledby="notation-label">
+      <button type="button" data-latin="false" aria-pressed="true">C D E</button>
+      <button type="button" data-latin="true" aria-pressed="false">Do Re Mi</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="wheel-col">
+      <div class="card wheel-card">
+        <div class="wheel-wrap">
+          <svg id="wheel" viewBox="-310 -310 620 620" role="application" tabindex="0"
+               aria-label="Rueda de acordes. Usa las flechas izquierda y derecha para girar."></svg>
+        </div>
+        <div class="wheel-controls">
+          <button class="btn" id="rot-left" type="button" title="Girar hacia los bemoles (una quinta abajo)">⟲ Bemoles</button>
+          <select id="key-select" aria-label="Tonalidad"></select>
+          <button class="btn" id="rot-right" type="button" title="Girar hacia los sostenidos (una quinta arriba)">Sostenidos ⟳</button>
+        </div>
+        <div class="wheel-options">
+          <div class="segmented" id="mode" role="group" aria-label="Modo">
+            <button type="button" data-minor="false" aria-pressed="true">Mayor</button>
+            <button type="button" data-minor="true" aria-pressed="false">Menor relativa</button>
+          </div>
+          <label class="check"><input type="checkbox" id="sevenths" /> Acordes con séptima</label>
+          <label class="check" id="gb-wrap" hidden><input type="checkbox" id="use-gb" /> Escribir como G♭</label>
+        </div>
+        <ul class="legend">
+          <li><span class="dot tonica"></span>Tónica: reposo</li>
+          <li><span class="dot subdominante"></span>Subdominante: movimiento</li>
+          <li><span class="dot dominante"></span>Dominante: tensión</li>
+        </ul>
+        <div id="chord-info" class="chord-info" aria-live="polite">
+          <span class="muted">Toca un acorde de la rueda para escucharlo.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-col">
+      <div class="card">
+        <div class="key-head">
+          <div>
+            <h1 id="key-title">Do mayor</h1>
+            <div id="key-sub" class="muted"></div>
+          </div>
+          <button class="btn" id="play-scale" type="button">▶ Escala</button>
+        </div>
+        <div id="signature" class="signature"></div>
+        <div id="scale" class="scale-notes"></div>
+      </div>
+
+      <div class="card">
+        <h2>Acordes de la tonalidad</h2>
+        <table class="chords" id="chord-table">
+          <thead><tr><th>Grado</th><th>Acorde</th><th>Notas</th><th>Función</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted hint">Toca una fila para escuchar el acorde. Con <strong>+</strong> lo sumas a tu progresión.</p>
+      </div>
+
+      <div class="card">
+        <h2>Mi progresión</h2>
+        <p class="muted hint">Se guarda por grados: gira la rueda y la progresión se transporta sola.</p>
+        <div id="my-prog" class="prog-chips"></div>
+        <div class="row">
+          <button class="btn" id="my-prog-play" type="button">▶ Tocar</button>
+          <button class="btn" id="my-prog-undo" type="button">↶ Quitar último</button>
+          <button class="btn" id="my-prog-clear" type="button">Borrar</button>
+          <button class="btn" id="my-prog-send" type="button">Llevar al transportador</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Progresiones frecuentes</h2>
+        <ul id="progressions" class="progressions"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Transportador</h2>
+        <p class="muted hint">Escribe o pega los acordes de una canción (cifrado americano o latino: <code>Am F C G</code> o <code>Lam Fa Do Sol</code>).</p>
+        <textarea id="tr-input" rows="4" spellcheck="false">C Am F G
+Dm7 G7 Cmaj7</textarea>
+        <div class="tr-row">
+          <label>De
+            <select id="tr-from"></select>
+          </label>
+          <button class="btn small" id="tr-detect" type="button" title="Adivinar la tonalidad a partir de los acordes">Detectar</button>
+          <label>a
+            <select id="tr-to"></select>
+          </label>
+          <button class="btn small" id="tr-wheel" type="button" title="Usar la tonalidad que muestra la rueda">Usar la rueda</button>
+        </div>
+        <pre id="tr-output" class="tr-output"></pre>
+        <div class="row">
+          <button class="btn small" id="tr-copy" type="button">Copiar resultado</button>
+          <span id="tr-msg" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Práctica</h2>
+        <div id="quiz" class="quiz">
+          <p id="quiz-q" class="quiz-q"></p>
+          <div id="quiz-options" class="quiz-options"></div>
+          <p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn" id="quiz-next" type="button">Otra pregunta</button>
+            <button class="btn" id="quiz-show" type="button">Ver en la rueda</button>
+            <span class="spacer"></span>
+            <span id="quiz-score" class="muted"></span>
+          </div>
+        </div>
+      </div>
+
+      <details class="card howto">
+        <summary><h2>¿Cómo se usa la rueda?</h2></summary>
+        <ol>
+          <li><strong>El anillo exterior</strong> es el círculo de quintas con los acordes mayores. Cada paso en sentido horario sube una quinta (y suma un sostenido a la armadura); en sentido antihorario suma un bemol.</li>
+          <li><strong>El anillo del medio</strong> tiene los acordes menores: cada uno es la relativa menor del acorde mayor que está encima.</li>
+          <li><strong>El anillo interior</strong> tiene los acordes disminuidos.</li>
+          <li><strong>La ventana</strong> de arriba queda fija. Gira la rueda (arrastrando, con los botones o con las flechas del teclado) y la ventana te muestra los siete acordes de la tonalidad: I, ii, iii, IV, V, vi y vii°.</li>
+          <li>La forma de la ventana nunca cambia: por eso las mismas relaciones valen en las doce tonalidades. <em>Transportar</em> es simplemente girar la rueda y leer los mismos grados.</li>
+          <li>En modo <strong>menor relativa</strong> se usan los mismos siete acordes, pero el centro pasa al vi, que ahora se llama i.</li>
+        </ol>
+        <p class="muted">Herramienta inspirada en el concepto de la <em>Chord Wheel</em> de Jim Fleser. Diseño, textos y código propios.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../">← Todas las herramientas</a></footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

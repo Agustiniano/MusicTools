@@ -4,7 +4,7 @@ Este archivo reúne las instrucciones para cualquier asistente o agente de progr
 
 ## Contexto
 
-- MusicTools es un sitio estático de herramientas para aprender música, publicado en GitHub Pages desde `main` (raíz del repositorio).
+- MusicTools es un sitio estático de herramientas para aprender música, publicado en GitHub Pages desde `main` (raíz del repositorio) mediante el workflow `.github/workflows/pages.yml`.
 - No hay build ni dependencias: no agregues `package.json`, empaquetadores ni frameworks salvo que se pida explícitamente.
 - Cada herramienta vive en su propia carpeta y usa `assets/base.css` para el tema compartido.
 

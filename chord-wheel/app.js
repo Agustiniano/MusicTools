@@ -18,7 +18,11 @@ state.angle = -state.pos * 30;
 
 function persist() {
   const { pos, minor, seventh, latin, useGb, progression } = state;
-  localStorage.setItem('chordWheel', JSON.stringify({ pos, minor, seventh, latin, useGb, progression }));
+  try {
+    localStorage.setItem('chordWheel', JSON.stringify({ pos, minor, seventh, latin, useGb, progression }));
+  } catch {
+    // Sin almacenamiento disponible: la rueda sigue funcionando sin guardar.
+  }
 }
 
 const mod = (n, m) => ((n % m) + m) % m;

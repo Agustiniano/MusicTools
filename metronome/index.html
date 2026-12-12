@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Metrónomo · MusicTools</title>
+  <meta name="description" content="Metrónomo preciso con tap tempo, compases, acentos, subdivisiones, compases en silencio, aumento progresivo de tempo y temporizador de práctica." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Metrónomo</span>
+  </header>
+
+  <main class="layout">
+    <section class="card main-card" aria-label="Metrónomo">
+      <div class="tempo">
+        <button class="btn round" type="button" id="bpm-down" aria-label="Bajar 1 BPM">−</button>
+        <div class="tempo-readout">
+          <label for="bpm-input" class="visually-hidden">Tempo en BPM</label>
+          <input id="bpm-input" type="number" inputmode="numeric" min="20" max="300" step="1" value="100" />
+          <span class="unit">BPM</span>
+          <span class="marking" id="marking">Andante</span>
+        </div>
+        <button class="btn round" type="button" id="bpm-up" aria-label="Subir 1 BPM">+</button>
+      </div>
+      <input id="bpm-slider" class="slider" type="range" min="20" max="300" step="1" value="100" aria-label="Tempo" />
+
+      <div class="beats" id="beats" role="group" aria-label="Pulsos del compás. Toca un pulso para cambiar su acento."></div>
+      <p class="hint muted">Toca un pulso para cambiar su acento: fuerte, medio, débil o silencio.</p>
+
+      <div class="transport">
+        <button class="btn" type="button" id="tap" title="Toca al ritmo varias veces (tecla T)">Tap tempo</button>
+        <button class="btn primary play" type="button" id="play" aria-pressed="false">▶ Iniciar</button>
+        <span class="bar-count muted" id="bar-count" aria-live="off">Compás 0</span>
+      </div>
+      <p class="hint muted keys">Atajos: <kbd>Espacio</kbd> iniciar/detener · <kbd>T</kbd> tap tempo · <kbd>←</kbd> <kbd>→</kbd> ±1 BPM (con <kbd>Shift</kbd>, ±5)</p>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2>Compás</h2>
+        <div class="chips" id="meters" role="group" aria-label="Compás"></div>
+        <p class="muted small" id="meter-help"></p>
+        <button class="btn small" type="button" id="reset-accents">Restablecer acentos</button>
+      </section>
+
+      <section class="card">
+        <h2>Subdivisión</h2>
+        <div class="chips" id="subdivisions" role="group" aria-label="Subdivisión"></div>
+      </section>
+
+      <section class="card">
+        <h2>Sonido</h2>
+        <div class="row">
+          <label for="sound">Timbre</label>
+          <select id="sound"></select>
+        </div>
+        <div class="row">
+          <label for="volume">Volumen</label>
+          <input id="volume" class="slider" type="range" min="0" max="1" step="0.01" value="0.8" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Práctica</h2>
+        <div class="timer">
+          <div class="timer-readout" id="timer-readout" aria-live="polite">0:00</div>
+          <div class="row">
+            <label for="timer-goal">Meta</label>
+            <select id="timer-goal">
+              <option value="0">Sin límite</option>
+              <option value="1">1 min</option>
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+            </select>
+            <button class="btn small" type="button" id="timer-reset">Reiniciar</button>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="timer-bar"></span></div>
+          <p class="muted small" id="timer-msg">El tiempo corre solo mientras suena el metrónomo.</p>
+        </div>
+
+        <fieldset>
+          <legend><label class="check"><input type="checkbox" id="silent-on" /> Compases en silencio</label></legend>
+          <div class="row">
+            <span>Suenan</span>
+            <input id="silent-play" type="number" min="1" max="16" value="2" aria-label="Compases que suenan" />
+            <span>y se callan</span>
+            <input id="silent-mute" type="number" min="1" max="16" value="1" aria-label="Compases en silencio" />
+          </div>
+          <p class="muted small">Sigue contando durante el silencio: así compruebas si mantienes el pulso por tu cuenta.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend><label class="check"><input type="checkbox" id="ramp-on" /> Subir el tempo poco a poco</label></legend>
+          <div class="row">
+            <span>Sumar</span>
+            <input id="ramp-step" type="number" min="1" max="20" value="2" aria-label="BPM que se suman" />
+            <span>BPM cada</span>
+            <input id="ramp-every" type="number" min="1" max="64" value="4" aria-label="Cada cuántos compases" />
+            <span>compases, hasta</span>
+            <input id="ramp-max" type="number" min="20" max="300" value="140" aria-label="Tempo máximo" />
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card learn">
+        <h2>Cómo practicar con metrónomo</h2>
+        <ul>
+          <li><strong>Empieza lento.</strong> Elige un tempo en el que toques sin errores y súbelo de a pocos BPM.</li>
+          <li><strong>El acento marca el compás.</strong> El primer pulso suena más fuerte; en compases como 6/8 o 7/8, los acentos medios muestran cómo se agrupan los pulsos.</li>
+          <li><strong>Subdivide.</strong> Escuchar corcheas o tresillos ayuda a ubicar las notas que caen entre los pulsos. El swing reparte cada pulso en una nota larga y una corta.</li>
+          <li><strong>Pon a prueba tu pulso.</strong> Con los compases en silencio, el metrónomo se calla y tú sigues: si al volver estás a tiempo, tu pulso interno es firme.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">MusicTools · hecho para aprender</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

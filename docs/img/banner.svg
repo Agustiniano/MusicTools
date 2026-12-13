@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="t d">
+  <title id="t">MusicTools</title>
+  <desc id="d">Herramientas interactivas para aprender música</desc>
+  <style>
+    :root {
+      --bg: #f6f3ee; --surface: #ffffff; --surface-2: #f0ece5; --text: #1f1d1a; --muted: #6b665e;
+      --border: #e2dcd2; --accent: #b4532a; --accent-soft: #f6e2d6;
+      --tonica: #2f6fdb; --subdominante: #23966a; --dominante: #d9701f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161514; --surface: #211f1d; --surface-2: #2b2825; --text: #f1ede7; --muted: #a39d93;
+        --border: #3a3632; --accent: #f08a5d; --accent-soft: #3d2a20;
+        --tonica: #6ea2ff; --subdominante: #4cc796; --dominante: #f5a15a;
+      }
+    }
+    .bg { fill: var(--bg); stroke: var(--border); }
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    .word { font-size: 84px; font-weight: 800; fill: var(--text); letter-spacing: -1px; }
+    .word tspan { fill: var(--accent); }
+    .tag { font-size: 27px; fill: var(--muted); }
+    .pill { fill: var(--surface); stroke: var(--border); }
+    .pill-t { font-size: 17px; font-weight: 600; fill: var(--text); }
+    .staff { stroke: var(--border); stroke-width: 2; }
+  </style>
+
+  <rect class="bg" x="1" y="1" width="1278" height="318" rx="22"/>
+
+  <!-- Pentagrama de fondo -->
+  <g class="staff">
+    <line x1="40" y1="246" x2="930" y2="246"/>
+    <line x1="40" y1="262" x2="930" y2="262"/>
+    <line x1="40" y1="278" x2="930" y2="278"/>
+    <line x1="40" y1="294" x2="930" y2="294"/>
+  </g>
+  <!-- Corcheas sobre el pentagrama -->
+  <g fill="var(--accent)" opacity="0.55">
+    <ellipse cx="660" cy="286" rx="9" ry="6.5" transform="rotate(-20 660 286)"/>
+    <ellipse cx="700" cy="270" rx="9" ry="6.5" transform="rotate(-20 700 270)"/>
+    <rect x="667" y="232" width="3.5" height="54"/>
+    <rect x="707" y="216" width="3.5" height="54"/>
+    <path d="M667 232 L710.5 216 L710.5 224 L667 240 Z"/>
+  </g>
+
+  <!-- Título -->
+  <text class="sans word" x="72" y="140">Music<tspan>Tools</tspan></text>
+  <text class="sans tag" x="76" y="186">Herramientas interactivas para aprender música</text>
+
+  <!-- Etiquetas de herramientas -->
+  <g class="sans">
+    <rect class="pill" x="76" y="206" width="104" height="32" rx="16"/>
+    <text class="pill-t" x="128" y="228" text-anchor="middle">Armonía</text>
+    <rect class="pill" x="190" y="206" width="84" height="32" rx="16"/>
+    <text class="pill-t" x="232" y="228" text-anchor="middle">Ritmo</text>
+    <rect class="pill" x="284" y="206" width="100" height="32" rx="16"/>
+    <text class="pill-t" x="334" y="228" text-anchor="middle">Guitarra</text>
+  </g>
+
+  <!-- Rueda de acordes -->
+  <g transform="translate(1060 150)">
+    <circle r="118" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+    <circle r="78" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2"/>
+    <g stroke="var(--border)" stroke-width="2">
+      <line y1="-118" y2="-42" transform="rotate(15)"/><line y1="-118" y2="-42" transform="rotate(45)"/>
+      <line y1="-118" y2="-42" transform="rotate(75)"/><line y1="-118" y2="-42" transform="rotate(105)"/>
+      <line y1="-118" y2="-42" transform="rotate(135)"/><line y1="-118" y2="-42" transform="rotate(165)"/>
+      <line y1="-118" y2="-42" transform="rotate(195)"/><line y1="-118" y2="-42" transform="rotate(225)"/>
+      <line y1="-118" y2="-42" transform="rotate(255)"/><line y1="-118" y2="-42" transform="rotate(285)"/>
+      <line y1="-118" y2="-42" transform="rotate(315)"/><line y1="-118" y2="-42" transform="rotate(345)"/>
+    </g>
+    <!-- IV, I, V resaltados -->
+    <path d="M -30.5 -114 A 118 118 0 0 1 30.5 -114 L 20.2 -75.3 A 78 78 0 0 0 -20.2 -75.3 Z" fill="var(--tonica)" opacity="0.9"/>
+    <path d="M -30.5 -114 L -20.2 -75.3 A 78 78 0 0 0 -55.2 -55.2 L -83.4 -83.4 A 118 118 0 0 1 -30.5 -114 Z" fill="var(--subdominante)" opacity="0.9"/>
+    <path d="M 30.5 -114 A 118 118 0 0 1 83.4 -83.4 L 55.2 -55.2 A 78 78 0 0 0 20.2 -75.3 Z" fill="var(--dominante)" opacity="0.9"/>
+    <circle r="42" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+    <circle r="22" fill="var(--accent)"/>
+    <g class="sans" font-weight="700" font-size="22" fill="#ffffff" text-anchor="middle">
+      <text y="-90">C</text>
+      <text x="-52" y="-74">F</text>
+      <text x="52" y="-74">G</text>
+    </g>
+  </g>
+
+  <!-- Mástil -->
+  <g transform="translate(760 64)">
+    <rect width="170" height="110" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+    <line x1="10" y1="10" x2="10" y2="100" stroke="var(--text)" stroke-width="6"/>
+    <g stroke="var(--border)" stroke-width="2">
+      <line x1="60" y1="10" x2="60" y2="100"/><line x1="105" y1="10" x2="105" y2="100"/><line x1="145" y1="10" x2="145" y2="100"/>
+    </g>
+    <g stroke="var(--muted)" stroke-width="1.5">
+      <line x1="10" y1="16" x2="160" y2="16"/><line x1="10" y1="31.6" x2="160" y2="31.6"/>
+      <line x1="10" y1="47.2" x2="160" y2="47.2"/><line x1="10" y1="62.8" x2="160" y2="62.8"/>
+      <line x1="10" y1="78.4" x2="160" y2="78.4"/><line x1="10" y1="94" x2="160" y2="94"/>
+    </g>
+    <circle cx="35" cy="31.6" r="8" fill="var(--accent)"/>
+    <circle cx="82" cy="62.8" r="8" fill="var(--tonica)"/>
+    <circle cx="82" cy="78.4" r="8" fill="var(--subdominante)"/>
+    <circle cx="125" cy="47.2" r="8" fill="var(--dominante)"/>
+  </g>
+
+  <!-- Metrónomo -->
+  <g transform="translate(870 236)">
+    <path d="M -30 46 L -12 -40 L 12 -40 L 30 46 Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="0" y1="34" x2="20" y2="-32" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="13" cy="-9" r="7" fill="var(--accent)"/>
+  </g>
+</svg>

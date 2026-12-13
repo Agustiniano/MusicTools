@@ -16,7 +16,7 @@
 </h3>
 
 <p align="center">
-  Pequeñas herramientas interactivas para entender la armonía, practicar el ritmo y conocer el mástil de la guitarra.<br>
+  Pequeñas herramientas interactivas para entender la armonía, encontrar escalas, practicar el ritmo y conocer el mástil de la guitarra.<br>
   Funcionan en el navegador, en la computadora o en el celular, sin instalar nada ni crear una cuenta.
 </p>
 
@@ -56,9 +56,13 @@ Todas las notas del mástil, escalas y arpegios en cualquier tonalidad, formas C
 
 <a href="https://agustiniano.github.io/MusicTools/fretboard/"><img src="docs/img/fretboard.png" alt="Mástil de guitarra con todas las notas en afinación estándar" width="100%"></a>
 
-### 🔜 Próximamente
+### 🎹 Buscador de escalas
 
-- **Buscador de escalas:** ya está en camino.
+Elige notas en el piano o en el mástil, o escribe notas y acordes, y descubre qué escalas y tonalidades las contienen. Cada resultado se puede escuchar y abrir en la rueda de acordes o en el explorador del mástil.
+
+**[Probar el buscador de escalas →](https://agustiniano.github.io/MusicTools/scale-finder/)**
+
+<a href="https://agustiniano.github.io/MusicTools/scale-finder/"><img src="docs/img/scale-finder.png" alt="Buscador de escalas con los acordes Am F C G y las siete escalas que los contienen" width="100%"></a>
 
 ¿Tienes una idea para una herramienta nueva? [Abre un issue](https://github.com/Agustiniano/MusicTools/issues) y cuéntala.
 

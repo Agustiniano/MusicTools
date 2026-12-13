@@ -55,6 +55,8 @@
     <text class="pill-t" x="232" y="228" text-anchor="middle">Ritmo</text>
     <rect class="pill" x="284" y="206" width="100" height="32" rx="16"/>
     <text class="pill-t" x="334" y="228" text-anchor="middle">Guitarra</text>
+    <rect class="pill" x="394" y="206" width="96" height="32" rx="16"/>
+    <text class="pill-t" x="442" y="228" text-anchor="middle">Escalas</text>
   </g>
 
   <!-- Rueda de acordes -->

@@ -28,9 +28,11 @@
 
 Gira el círculo de quintas y descubre los acordes de cada tonalidad, sus funciones (tónica, subdominante, dominante) y cómo transportar una canción. Toca un acorde para escucharlo y arma tu propia progresión.
 
+Para ir más allá de la tonalidad, la rueda muestra las **dominantes secundarias** (V/x y V7/x, con flechas hacia el acorde al que resuelven, y opcionalmente las sensibles vii°/x) y los **acordes prestados** del modo paralelo (iv, ♭VI, ♭VII, ♭III, ii°… en mayor; V, IV, I de picardía… en menor), que aparecen como una segunda ventana. Todos se pueden escuchar y sumar a tu progresión, que se sigue transportando al girar la rueda. Concepto inspirado en la *Chord Wheel* de Jim Fleser, con diseño propio.
+
 **[Probar la rueda de acordes →](https://agustiniano.github.io/MusicTools/chord-wheel/)**
 
-<a href="https://agustiniano.github.io/MusicTools/chord-wheel/"><img src="docs/img/chord-wheel.png" alt="Rueda de acordes mostrando la tonalidad de C mayor y sus acordes" width="100%"></a>
+<a href="https://agustiniano.github.io/MusicTools/chord-wheel/"><img src="docs/img/chord-wheel.png" alt="Rueda de acordes en C mayor con las dominantes secundarias y flechas hacia sus destinos" width="100%"></a>
 
 ### ⏱️ Metrónomo
 

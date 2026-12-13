@@ -11,7 +11,10 @@ const state = {
   seventh: !!saved.seventh,
   latin: !!saved.latin,
   useGb: !!saved.useGb,
-  progression: Array.isArray(saved.progression) ? saved.progression.filter((d) => d >= 0 && d < 7) : [0, 4, 5, 3],
+  // Grados diatónicos (0-6) o fichas como 'sd:1' (V/ii) y 'pm:5' (♭VI prestado): ver theory.js.
+  progression: Array.isArray(saved.progression) ? saved.progression.filter(T.isProgressionToken) : [0, 4, 5, 3],
+  ext: ['none', 'sec', 'borrow'].includes(saved.ext) ? saved.ext : 'none', // qué se muestra fuera de la ventana
+  showLt: !!saved.showLt, // incluir vii°/x en la tabla de dominantes secundarias
   angle: 0, // rotación visible del disco, en grados
 };
 // Parámetros de la URL (por ejemplo, desde el Buscador de escalas): ?root=Eb&minor=1
@@ -31,9 +34,9 @@ const state = {
 state.angle = -state.pos * 30;
 
 function persist() {
-  const { pos, minor, seventh, latin, useGb, progression } = state;
+  const { pos, minor, seventh, latin, useGb, progression, ext, showLt } = state;
   try {
-    localStorage.setItem('chordWheel', JSON.stringify({ pos, minor, seventh, latin, useGb, progression }));
+    localStorage.setItem('chordWheel', JSON.stringify({ pos, minor, seventh, latin, useGb, progression, ext, showLt }));
   } catch {
     // Sin almacenamiento disponible: la rueda sigue funcionando sin guardar.
   }
@@ -105,6 +108,16 @@ const WINDOW = {
   inner: { 0: 6 },
 };
 
+// Posición en el círculo de quintas de la fundamental de cada grado, respecto de la tónica mayor.
+const ROOT_POS = [0, 2, 4, -1, 1, 3, 5];
+// Celda de la ventana donde está cada grado.
+const DEGREE_CELL = { 0: ['outer', 0], 1: ['mid', -1], 2: ['mid', 1], 3: ['outer', -1], 4: ['outer', 1], 5: ['mid', 0], 6: ['inner', 0] };
+// El V/x de un grado está en el anillo exterior, un paso en sentido horario desde su fundamental.
+const secSource = (d) => ROOT_POS[d] + 1;
+// El modo paralelo forma una segunda ventana: tres pasos hacia los bemoles (mayor → menor)
+// o hacia los sostenidos (menor → mayor).
+const ghostShift = () => (state.minor ? 3 : -3);
+
 const polar = (r, deg) => {
   const a = (deg * Math.PI) / 180;
   return [r * Math.sin(a), -r * Math.cos(a)];
@@ -139,7 +152,9 @@ function buildWheel() {
       upright.append(label);
       labelG.append(upright);
       disk.append(path);
-      cells.push({ pos, ring, path, upright, label });
+      const cell = { pos, ring, path, upright, label };
+      path.addEventListener('pointerenter', () => { if (cell.ext) highlightArrow(cell.ext); });
+      cells.push(cell);
     }
   }
   for (const c of cells) disk.append(c.upright.parentNode); // etiquetas encima de las celdas
@@ -149,12 +164,21 @@ function buildWheel() {
   const o = RINGS.outer.r2, m = RINGS.mid.r1, i = RINGS.inner.r1;
   const p = (r, a) => polar(r, a).map(f).join(' ');
   const d = `M${p(o, -45)} A${o} ${o} 0 0 1 ${p(o, 45)} L${p(m, 45)} A${m} ${m} 0 0 0 ${p(m, 15)} L${p(i, 15)} A${i} ${i} 0 0 0 ${p(i, -15)} L${p(m, -15)} A${m} ${m} 0 0 0 ${p(m, -45)} Z`;
-  win.append(svgEl('path', { d, class: 'win-outline' }));
+  win.append(svgEl('path', { d, class: 'win-outline', id: 'win-path' }));
   // Marca de la tónica dentro de la ventana.
   win.append(svgEl('path', { d: sector(RINGS.outer.r1 + 5, RINGS.outer.r2 - 5, -12, 12), class: 'tonic-ring', id: 'tonic-mark' }));
   numeralsG = svgEl('g');
   win.append(numeralsG);
   svg.append(win);
+
+  // Capa de dominantes secundarias y préstamos (fija, como la ventana).
+  const defs = svgEl('defs');
+  const marker = svgEl('marker', { id: 'arrow-head', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  marker.append(svgEl('path', { d: 'M0 0 L10 5 L0 10 Z', class: 'arrow-head' }));
+  defs.append(marker);
+  svg.prepend(defs);
+  extG = svgEl('g', { class: 'ext-layer' });
+  svg.append(extG);
 
   // Centro.
   const hub = svgEl('g', { id: 'hub' });
@@ -165,7 +189,7 @@ function buildWheel() {
   hub.append(hubMode, hubKey, hubSig);
   svg.append(hub);
 }
-let numeralsG, hubKey, hubMode, hubSig;
+let numeralsG, extG, hubKey, hubMode, hubSig;
 
 // Desplazamiento de una celda respecto de la parte superior según la rotación actual (en pasos).
 const offsetOf = (pos, angle) => {
@@ -182,19 +206,40 @@ function renderWheel() {
     const off = Math.round(offsetOf(c.pos, state.angle));
     const deg = WINDOW[c.ring][off];
     const inWin = deg !== undefined;
+    const ext = !inWin && snapped ? extTokenAt(c.ring, off) : undefined;
+    const extItem = ext !== undefined ? item(ext) : null;
     c.path.classList.toggle('in-win', inWin);
     c.label.classList.toggle('in-win', inWin);
-    for (const fn of ['tonica', 'subdominante', 'dominante']) {
-      c.path.classList.toggle(fn, inWin && degreeInfo(deg).fn === fn);
-    }
+    c.path.classList.toggle('ext', !!extItem);
+    c.label.classList.toggle('ext', !!extItem);
+    const fnOf = inWin ? degreeInfo(deg).fn : extItem?.fn;
+    for (const fn of ['tonica', 'subdominante', 'dominante']) c.path.classList.toggle(fn, fnOf === fn);
     // Ortografía: dentro de la ventana (y ya detenida), según la tonalidad elegida.
     let chord;
     if (inWin && snapped) chord = T.diatonicChord(scale, deg, state.seventh);
+    else if (extItem) chord = extItem.chord;
     else chord = defaultChord(c.pos, c.ring);
     c.chord = chord;
     c.degree = inWin && snapped ? deg : undefined;
+    c.ext = ext;
     c.label.textContent = cn(chord);
   }
+  extG.classList.toggle('hidden', !snapped);
+}
+
+// Ficha de la extensión (dominante secundaria o préstamo) que ocupa una celda fuera de la ventana.
+function extTokenAt(ring, off) {
+  if (state.ext === 'sec' && ring === 'outer') {
+    const d = T.secondaryTargets(state.minor).find((t) => secSource(t) === off);
+    return d === undefined ? undefined : `sd:${d}`;
+  }
+  if (state.ext === 'borrow') {
+    const deg = WINDOW[ring][off - ghostShift()];
+    if (deg === undefined) return undefined;
+    // En mayor la ventana fantasma es la de la relativa mayor de la menor paralela: su vi es el i.
+    return state.minor ? `pM:${deg}` : `pm:${(deg + 2) % 7}`;
+  }
+  return undefined;
 }
 
 function defaultChord(pos, ring) {
@@ -214,10 +259,66 @@ function renderNumerals() {
       numeralsG.append(t);
     }
   }
+  renderExtLayer();
   // La marca de tónica: en I (mayor) o en vi (menor).
   const mark = $('tonic-mark');
   const R = state.minor ? RINGS.mid : RINGS.outer;
   mark.setAttribute('d', sector(R.r1 + 5, R.r2 - 5, -12, 12));
+}
+
+// Resalta la flecha de una dominante secundaria (al pasar por encima o al tocarla).
+let activeArrow = null;
+function highlightArrow(token) {
+  activeArrow = token;
+  for (const a of extG.querySelectorAll('.sec-arrow')) a.classList.toggle('active', a.dataset.token === token);
+}
+
+// Flechas de V/x hacia su destino, o la ventana del modo paralelo, con sus cifrados.
+function renderExtLayer() {
+  extG.replaceChildren();
+  if (state.ext === 'sec') {
+    for (const d of T.secondaryTargets(state.minor)) {
+      const src = secSource(d);
+      const [ring, off] = DEGREE_CELL[d];
+      const rs = 222;
+      const rt = ring === 'outer' ? 222 : 186;
+      const span = Math.abs(src - off) * 30;
+      const rc = Math.min(rs, rt) - span * 0.6;
+      const [x1, y1] = polar(rs, src * 30 - (src > off ? 4 : -4));
+      const [x2, y2] = polar(rt, off * 30 + (src > off ? 6 : -6));
+      const [cx, cy] = polar(rc, ((src + off) / 2) * 30);
+      const path = svgEl('path', {
+        d: `M${f(x1)} ${f(y1)} Q${f(cx)} ${f(cy)} ${f(x2)} ${f(y2)}`,
+        class: 'sec-arrow',
+        'marker-end': 'url(#arrow-head)',
+      });
+      path.dataset.token = `sd:${d}`;
+      path.classList.toggle('active', activeArrow === `sd:${d}`);
+      extG.append(path);
+      // El cifrado va sobre la celda de origen, salvo que esa celda ya esté en la ventana.
+      if (WINDOW.outer[src] === undefined) {
+        const [x, y] = polar(RINGS.outer.num, src * 30);
+        const t = svgEl('text', { x: f(x), y: f(y), class: 'numeral ext-numeral dominante' });
+        t.textContent = item(`sd:${d}`).roman;
+        extG.append(t);
+      }
+    }
+  } else if (state.ext === 'borrow') {
+    const shift = ghostShift();
+    const g = svgEl('g', { transform: `rotate(${shift * 30})` });
+    g.append(svgEl('path', { d: $('win-path').getAttribute('d'), class: 'win-outline ghost' }));
+    extG.append(g);
+    for (const ring of Object.keys(WINDOW)) {
+      for (const offS of Object.keys(WINDOW[ring])) {
+        const off = Number(offS) + shift;
+        const it = item(extTokenAt(ring, off));
+        const [x, y] = polar(RINGS[ring].num, off * 30);
+        const t = svgEl('text', { x: f(x), y: f(y), class: `numeral ext-numeral ${it.fn}` });
+        t.textContent = it.roman;
+        extG.append(t);
+      }
+    }
+  }
 }
 
 function renderHub() {
@@ -318,6 +419,11 @@ function flash(path) {
 }
 
 function clickCell(c) {
+  if (c.ext !== undefined) {
+    flash(c.path);
+    playToken(c.ext);
+    return;
+  }
   const chord = c.degree !== undefined ? c.chord : T.diatonicChord(scaleOf(c.pos), c.ring === 'outer' ? 0 : c.ring === 'mid' ? 5 : 6, state.seventh);
   flash(c.path);
   playNotes(chordMidis(chord));
@@ -348,6 +454,34 @@ function showChordInfo(chord, c) {
       }));
     }
   }
+}
+
+// Escucha un elemento de la progresión (diatónico o no) y muestra su ficha.
+function playToken(token) {
+  const it = item(token);
+  highlightArrow(token);
+  playNotes(chordMidis(it.chord));
+  showItemInfo(token);
+}
+
+function addToProg(token) {
+  state.progression.push(token);
+  renderMyProg();
+  persist();
+}
+
+function showItemInfo(token) {
+  const it = item(token);
+  const box = $('chord-info');
+  box.replaceChildren();
+  box.append(el('strong', { text: cn(it.chord) }));
+  box.append(el('span', { class: 'muted', text: it.chord.notes.map(nn).join(' · ') }));
+  box.append(el('span', { class: `fn-badge ${it.fn}`, text: `${it.roman} de ${keyName(state.pos)} · ${T.EXT_KINDS[it.kind]}` }));
+  if (it.target) box.append(el('span', { class: 'muted', text: `Resuelve a ${cn(it.target)}.` }));
+  if (T.isDiatonic(it.chord, scaleOf(state.pos))) {
+    box.append(el('span', { class: 'muted', text: 'Sus notas ya están en la escala: suena como un acorde de la tonalidad.' }));
+  }
+  box.append(el('button', { class: 'btn small', type: 'button', text: '+ Mi progresión', onclick: () => addToProg(token) }));
 }
 
 // ---------- Paneles ----------
@@ -392,11 +526,13 @@ function updateKeyPanels() {
         title: 'Agregar a mi progresión',
         'aria-label': `Agregar ${cn(chord)} a mi progresión`,
         text: '+',
-        onclick: (e) => { e.stopPropagation(); state.progression.push(d); renderMyProg(); persist(); },
+        onclick: (e) => { e.stopPropagation(); addToProg(d); },
       })]),
     ]);
     tbody.append(tr);
   }
+
+  renderExtTables();
 
   $('gb-wrap').hidden = pos !== 6;
   $('key-select').value = String(pos);
@@ -426,11 +562,46 @@ function playScale() {
   playSequence(notes, { step: 0.32, dur: 0.3, strum: 0 });
 }
 
-function progChords(degrees) {
-  const s = scaleOf(state.pos);
-  return degrees.map((d) => T.diatonicChord(s, d, state.seventh));
+// Tablas de dominantes secundarias y acordes prestados.
+function extRow(token, extraCell) {
+  const it = item(token);
+  return el('tr', { onclick: () => playToken(token), onmouseenter: () => highlightArrow(token) }, [
+    el('td', { class: `roman ${it.fn}`, text: it.roman }),
+    el('td', { class: 'chord', text: cn(it.chord) }),
+    el('td', { class: 'notes', text: it.chord.notes.map(nn).join(' ') }),
+    el('td', {}, [extraCell(it)]),
+    el('td', {}, [el('button', {
+      class: 'btn small',
+      type: 'button',
+      title: 'Agregar a mi progresión',
+      'aria-label': `Agregar ${cn(it.chord)} a mi progresión`,
+      text: '+',
+      onclick: (e) => { e.stopPropagation(); addToProg(token); },
+    })]),
+  ]);
 }
-const romanOf = (d) => (state.seventh ? degreeInfo(d).roman7 : degreeInfo(d).roman);
+
+function renderExtTables() {
+  const sec = $('sec-table').querySelector('tbody');
+  sec.replaceChildren();
+  const targets = T.secondaryTargets(state.minor);
+  const tokens = targets.map((d) => `sd:${d}`).concat(state.showLt ? targets.map((d) => `lt:${d}`) : []);
+  for (const t of tokens) sec.append(extRow(t, (it) => el('span', { class: 'target', text: cn(it.target) })));
+
+  const s = scaleOf(state.pos);
+  const parallel = state.minor ? `${nn(s[5])} mayor` : `${nn(s[0])} menor`;
+  $('borrow-hint').textContent = `Se toman de ${parallel}, la tonalidad paralela: la misma tónica en el otro modo. `
+    + `En la rueda forman una segunda ventana, tres pasos hacia ${state.minor ? 'los sostenidos' : 'los bemoles'}.`;
+  const bor = $('borrow-table').querySelector('tbody');
+  bor.replaceChildren();
+  for (const t of T.borrowedTokens(state.minor)) {
+    bor.append(extRow(t, (it) => el('span', { class: `fn-badge ${it.fn}`, text: T.FUNCTION_NAMES[it.fn] })));
+  }
+}
+
+const item = (token) => T.progressionItem(scaleOf(state.pos), token, { seventh: state.seventh, minor: state.minor });
+const progChords = (tokens) => tokens.map((t) => item(t).chord);
+const romanOf = (t) => item(t).roman;
 
 function playProg(degrees, chipBox) {
   const chords = progChords(degrees);
@@ -452,8 +623,9 @@ function renderMyProg() {
     return;
   }
   const chords = progChords(state.progression);
-  state.progression.forEach((d, i) => {
-    box.append(el('span', { class: 'prog-chip' }, [el('small', { class: `roman ${degreeInfo(d).fn}`, text: romanOf(d) }), cn(chords[i])]));
+  state.progression.forEach((t, i) => {
+    const it = item(t);
+    box.append(el('span', { class: `prog-chip${it.kind === 'diatonic' ? '' : ' ext'}` }, [el('small', { class: `roman ${it.fn}`, text: it.roman }), cn(chords[i])]));
   });
 }
 
@@ -464,6 +636,11 @@ const PROGRESSIONS_MAJOR = [
   { name: 'Blues / rock básico', degrees: [0, 3, 4, 0] },
   { name: 'Melancólica', degrees: [5, 3, 0, 4] },
   { name: 'Canon', degrees: [0, 4, 5, 2, 3, 0, 3, 4] },
+  { name: 'Dominante de la dominante', degrees: [0, 'sd:4', 4, 0] },
+  { name: 'Hacia el relativo menor', degrees: [0, 'sd:5', 5, 3] },
+  { name: 'Subdominante menor', degrees: [0, 3, 'pm:3', 0] },
+  { name: 'Rock con ♭VII', degrees: [0, 'pm:6', 3, 0] },
+  { name: 'Cadencia ♭VI–♭VII–I', degrees: [0, 'pm:5', 'pm:6', 0] },
 ];
 const PROGRESSIONS_MINOR = [
   { name: 'Menor básica', degrees: [5, 1, 2, 5] },
@@ -471,6 +648,9 @@ const PROGRESSIONS_MINOR = [
   { name: 'Descenso andaluz (natural)', degrees: [5, 4, 3, 2] },
   { name: 'Balada menor', degrees: [5, 0, 4, 3] },
   { name: 'ii°–v–i', degrees: [6, 2, 5] },
+  { name: 'Con dominante mayor', degrees: [5, 1, 'pM:4', 5] },
+  { name: 'Cadencia andaluza', degrees: [5, 4, 3, 'pM:4'] },
+  { name: 'Final con tercera de picardía', degrees: [5, 1, 'pM:4', 'pM:0'] },
 ];
 
 function renderProgressions() {
@@ -547,7 +727,7 @@ function makeQuestion() {
   const s = scaleOf(pos);
   const kn = keyName(pos, false);
   const diat = s.map((_, d) => T.diatonicChord(s, d));
-  const type = rand(4);
+  const type = rand(6);
   const pickDistinct = (correct, pool) => {
     const opts = [correct];
     for (const o of shuffle([...pool])) if (!opts.includes(o) && opts.length < 4) opts.push(o);
@@ -573,6 +753,21 @@ function makeQuestion() {
     const pool = [];
     for (let p = 0; p < 12; p++) { const g = T.keySignature(scaleOf(p)); pool.push(word(g.count, g.type)); }
     return { pos, q: `¿Qué armadura tiene ${kn}?`, correct, options: pickDistinct(correct, pool) };
+  }
+  if (type === 4) {
+    const targets = T.secondaryTargets(false);
+    const d = targets[rand(targets.length)];
+    const correct = cn(T.secondaryDominant(s, d, true));
+    const pool = [...targets.map((t) => cn(T.secondaryDominant(s, t, true))), ...s.map((_, k) => cn(T.diatonicChord(s, k, true)))];
+    return { pos, ext: 'sec', q: `En ${kn}, ¿cuál es el V7/${T.DEGREES[d].roman}?`, correct, options: pickDistinct(correct, pool) };
+  }
+  if (type === 5) {
+    const tokens = T.borrowedTokens(false);
+    const t = tokens[rand(tokens.length)];
+    const it = T.progressionItem(s, t);
+    const correct = cn(it.chord);
+    const pool = [...tokens.map((x) => cn(T.progressionItem(s, x).chord)), ...diat.map(cn)];
+    return { pos, ext: 'borrow', q: `En ${kn}, ¿qué acorde es el ${it.roman} prestado de la menor paralela?`, correct, options: pickDistinct(correct, pool) };
   }
   const correct = keyName(pos, true);
   const pool = [];
@@ -620,6 +815,13 @@ function setMode(minor) {
   updateKeyPanels();
   persist();
 }
+function setExt(ext) {
+  state.ext = ext;
+  for (const b of $('ext-mode').children) b.setAttribute('aria-pressed', String(b.dataset.ext === ext));
+  renderNumerals();
+  renderWheel();
+  persist();
+}
 function setLatin(latin) {
   state.latin = latin;
   for (const b of $('notation').children) b.setAttribute('aria-pressed', String(b.dataset.latin === String(latin)));
@@ -647,6 +849,9 @@ $('notation').addEventListener('click', (e) => { if (e.target.dataset.latin) set
 $('sevenths').addEventListener('change', (e) => { state.seventh = e.target.checked; renderNumerals(); renderWheel(); updateKeyPanels(); persist(); });
 $('use-gb').addEventListener('change', (e) => { state.useGb = e.target.checked; fillKeySelects(); renderWheel(); updateKeyPanels(); updateTransposer(); persist(); });
 $('play-scale').addEventListener('click', playScale);
+$('ext-mode').addEventListener('click', (e) => { if (e.target.dataset.ext) setExt(e.target.dataset.ext); });
+$('show-lt').checked = state.showLt;
+$('show-lt').addEventListener('change', (e) => { state.showLt = e.target.checked; renderExtTables(); persist(); });
 
 $('my-prog-play').addEventListener('click', () => playProg(state.progression, $('my-prog')));
 $('my-prog-undo').addEventListener('click', () => { state.progression.pop(); renderMyProg(); persist(); });
@@ -677,12 +882,14 @@ $('quiz-next').addEventListener('click', renderQuiz);
 $('quiz-show').addEventListener('click', () => {
   if (!quiz.current) return;
   setMode(false);
+  if (quiz.current.ext) setExt(quiz.current.ext);
   rotateTo(quiz.current.pos);
   $('wheel').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
 setLatin(state.latin);
 for (const b of $('mode').children) b.setAttribute('aria-pressed', String(b.dataset.minor === String(state.minor)));
+for (const b of $('ext-mode').children) b.setAttribute('aria-pressed', String(b.dataset.ext === state.ext));
 renderNumerals();
 rotateTo(state.pos, { instant: true });
 renderQuiz();

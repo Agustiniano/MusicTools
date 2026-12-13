@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de intervalos · MusicTools</title>
+  <meta name="description" content="Elige dos notas, o una nota y un intervalo, y descubre su nombre, su calidad, los semitonos, la inversión, los intervalos compuestos y las enarmonías, con sonido y vista en el piano y en el mástil." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Calculadora de intervalos</span>
+    <span class="spacer"></span>
+    <span class="muted small" id="notation-label">Notación</span>
+    <div class="segmented" id="notation" role="group" aria-labelledby="notation-label">
+      <button type="button" data-latin="false" aria-pressed="true">C D E</button>
+      <button type="button" data-latin="true" aria-pressed="false">Do Re Mi</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card input-card" aria-labelledby="input-title">
+      <div class="input-head">
+        <h2 id="input-title">Elige el intervalo</h2>
+        <div class="segmented" id="mode" role="group" aria-label="Qué quieres elegir">
+          <button type="button" data-mode="notes" aria-pressed="true">Dos notas</button>
+          <button type="button" data-mode="interval" aria-pressed="false">Nota + intervalo</button>
+        </div>
+      </div>
+
+      <div class="pickers">
+        <fieldset class="picker" id="picker-a" data-slot="a">
+          <legend><span class="swatch a"></span> <span id="legend-a">Nota 1</span></legend>
+          <div class="picker-row">
+            <label class="field"><span class="sr-only">Letra</span><select data-part="l"></select></label>
+            <div class="segmented acc" data-part="a" role="group" aria-label="Alteración"></div>
+            <label class="field"><span class="muted">Octava</span><select data-part="o"></select></label>
+          </div>
+        </fieldset>
+
+        <button class="btn swap" type="button" id="swap" title="Intercambiar las notas" aria-label="Intercambiar las notas">⇄</button>
+
+        <fieldset class="picker" id="picker-b" data-slot="b">
+          <legend><span class="swatch b"></span> Nota 2</legend>
+          <div class="picker-row">
+            <label class="field"><span class="sr-only">Letra</span><select data-part="l"></select></label>
+            <div class="segmented acc" data-part="a" role="group" aria-label="Alteración"></div>
+            <label class="field"><span class="muted">Octava</span><select data-part="o"></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="picker" id="picker-iv" hidden>
+          <legend>Intervalo</legend>
+          <div class="picker-row">
+            <label class="field"><span class="sr-only">Calidad</span><select id="iv-quality"></select></label>
+            <label class="field"><span class="sr-only">Número</span><select id="iv-number"></select></label>
+            <div class="segmented" id="iv-dir" role="group" aria-label="Dirección">
+              <button type="button" data-dir="up" aria-pressed="true">↑ Arriba</button>
+              <button type="button" data-dir="down" aria-pressed="false">↓ Abajo</button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="view-head">
+        <div class="segmented" id="instrument" role="group" aria-label="Instrumento">
+          <button type="button" data-instrument="piano" aria-pressed="true">Piano</button>
+          <button type="button" data-instrument="guitar" aria-pressed="false">Guitarra</button>
+        </div>
+        <span class="muted small" id="slot-label">Al tocar una tecla cambias</span>
+        <div class="segmented" id="slot" role="group" aria-labelledby="slot-label">
+          <button type="button" data-slot="a" aria-pressed="true">Nota 1</button>
+          <button type="button" data-slot="b" aria-pressed="false">Nota 2</button>
+        </div>
+      </div>
+      <div class="instrument-wrap">
+        <svg id="piano" class="piano" role="img" aria-label="Teclado de piano con las dos notas del intervalo. Toca una tecla para cambiar la nota elegida."></svg>
+        <svg id="guitar" class="guitar" role="img" aria-label="Mástil de guitarra en afinación estándar con las dos notas del intervalo. Toca un traste para cambiar la nota elegida." hidden></svg>
+      </div>
+      <p class="muted small" id="view-note" aria-live="polite"></p>
+    </section>
+
+    <section class="card result-card" id="result" aria-live="polite"></section>
+
+    <div class="grid">
+      <section class="card" id="inversion" aria-labelledby="inv-title"></section>
+      <section class="card" id="compound" aria-labelledby="comp-title"></section>
+      <section class="card" id="enharmonic" aria-labelledby="enh-title"></section>
+    </div>
+
+    <div class="bottom">
+      <section class="card table-card" aria-labelledby="table-title">
+        <h2 id="table-title">Todos los intervalos desde <span id="table-root"></span></h2>
+        <p class="muted small">Toca una fila para elegir ese intervalo.</p>
+        <div class="table-wrap">
+          <table class="iv-table">
+            <thead><tr><th scope="col">Semitonos</th><th scope="col">Intervalo</th><th scope="col">Nota</th><th scope="col">Proporción</th></tr></thead>
+            <tbody id="table"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card learn">
+        <h2>Cómo funciona</h2>
+        <p>Un intervalo es la distancia entre dos notas. Se nombra con dos datos:</p>
+        <ul>
+          <li><b>El número</b> sale de contar las letras, incluidas la primera y la última: de C a E hay tres (C D E), así que es una 3.ª. Las alteraciones no cambian el número: de C a E♭ también es una 3.ª.</li>
+          <li><b>La calidad</b> sale de contar los semitonos y compararlos con el intervalo de la escala mayor: <b>justa</b> (unísono, 4.ª, 5.ª y 8.ª), <b>mayor</b> o <b>menor</b> (2.ª, 3.ª, 6.ª y 7.ª), y <b>aumentada</b> o <b>disminuida</b> cuando hay un semitono de más o de menos.</li>
+        </ul>
+        <p><b>Invertir</b> un intervalo es subir la nota de abajo una octava, para que quede por encima de la otra (en un intervalo compuesto se sube las octavas que hagan falta y se invierte su parte simple): los números suman 9 y los semitonos suman 12. Mayor pasa a menor, aumentada a disminuida y justa sigue justa.</p>
+        <p>Los intervalos mayores que una octava son <b>compuestos</b>: una 10.ª es una 3.ª más una octava y suena con el mismo color.</p>
+        <p>Dos intervalos son <b>enarmónicos</b> cuando suenan igual pero se escriben distinto, como la 4.ª aumentada (C–F♯) y la 5.ª disminuida (C–G♭). El nombre correcto depende de cómo se escribe la nota, no solo de cómo suena.</p>
+        <p class="muted small">Abreviaturas: J justa, M mayor, m menor, A aumentada, d disminuida. Entre paréntesis va la notación internacional (P5, M3, m6…).</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">MusicTools · hecho para aprender</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

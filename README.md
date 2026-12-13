@@ -66,6 +66,14 @@ Elige notas en el piano o en el mástil, o escribe notas y acordes, y descubre q
 
 <a href="https://agustiniano.github.io/MusicTools/scale-finder/"><img src="docs/img/scale-finder.png" alt="Buscador de escalas con los acordes Am F C G y las siete escalas que los contienen" width="100%"></a>
 
+### 📏 Calculadora de intervalos
+
+Elige dos notas, o una nota y un intervalo, y descubre su nombre y su calidad, los semitonos, la inversión, los intervalos compuestos y las enarmonías. Escúchalo melódico o armónico y míralo en el piano o en el mástil.
+
+**[Probar la calculadora de intervalos →](https://agustiniano.github.io/MusicTools/interval-calculator/)**
+
+<a href="https://agustiniano.github.io/MusicTools/interval-calculator/"><img src="docs/img/interval-calculator.png" alt="Calculadora de intervalos mostrando una tercera mayor de C4 a E4 en el piano" width="100%"></a>
+
 ¿Tienes una idea para una herramienta nueva? [Abre un issue](https://github.com/Agustiniano/MusicTools/issues) y cuéntala.
 
 ---

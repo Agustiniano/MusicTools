@@ -66,7 +66,8 @@ node --test tests/*.test.mjs
 1. Crea una rama a partir de `main`.
 2. Haz commits pequeños con mensajes en español que digan qué cambia (por ejemplo "Agregar entrenador de intervalos").
 3. Abre un pull request hacia `main` explicando qué hace el cambio y cómo probarlo. Incluye una captura si cambia algo visual.
-4. Al fusionar en `main`, el workflow "Publicar en GitHub Pages" publica el cambio en unos minutos (se puede seguir en la pestaña Actions).
+4. Los commits, los pull requests y sus comentarios no incluyen firmas, trailers (como `Co-Authored-By`), enlaces a sesiones ni líneas de atribución de herramientas automatizadas.
+5. Al fusionar en `main`, el workflow "Publicar en GitHub Pages" publica el cambio en unos minutos (se puede seguir en la pestaña Actions).
 
 ## Créditos
 

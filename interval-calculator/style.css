@@ -1,0 +1,154 @@
+.small { font-size: 0.85rem; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.layout > * { min-width: 0; }
+@media (max-width: 720px) {
+  .layout { padding: 14px 10px; }
+  .site-header { flex-wrap: wrap; padding: 12px 14px; }
+}
+h3 { font-size: 0.98rem; margin: 14px 0 8px; }
+select {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 4px 8px;
+  max-width: 100%;
+}
+.field { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+.spacer { flex: 1; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Colores de cada nota: la 1 con el acento y la 2 con el azul de tónica. */
+:root { --note-a: var(--accent); --note-b: var(--tonica); }
+
+/* ---------- Entrada ---------- */
+.input-card { display: flex; flex-direction: column; gap: 14px; }
+.input-head, .view-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.input-head { justify-content: space-between; }
+.input-head h2 { margin: 0; }
+.pickers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.picker {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 12px 10px;
+  margin: 0;
+  min-width: 0;
+}
+.picker legend { padding: 0 6px; font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; }
+.picker { border-width: 2px; }
+.picker.active { border-color: var(--accent); }
+.picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.swatch.a { background: var(--note-a); }
+.swatch.b { background: var(--note-b); }
+.acc button { min-width: 2.2em; padding: 3px 8px; font-size: 1.15rem; line-height: 1.3; }
+.swap { font-size: 1.1rem; padding: 6px 12px; }
+.view-head #slot-label { margin-left: auto; }
+@media (max-width: 560px) { .view-head #slot-label { margin-left: 0; } }
+
+.instrument-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.piano { display: block; width: 100%; min-width: 560px; height: auto; margin: 0 auto; touch-action: manipulation; user-select: none; }
+.guitar { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+.piano[hidden], .guitar[hidden] { display: none; }
+#view-note { margin: -4px 0 0; min-height: 1.2em; }
+
+/* Teclas claras y oscuras en los dos temas (en modo oscuro se invierten los papeles de las variables). */
+.piano { --key-white: var(--surface); --key-black: var(--text); --key-ink: var(--text); }
+@media (prefers-color-scheme: dark) {
+  .piano { --key-white: var(--text); --key-black: var(--bg); --key-ink: var(--bg); }
+}
+.key { cursor: pointer; stroke: var(--border); stroke-width: 1.2; transition: fill 0.12s; }
+.key.white { fill: var(--key-white); }
+.key.black { fill: var(--key-black); stroke: var(--key-black); }
+.key.span.white { fill: var(--accent-soft); }
+.key.span.black { fill: var(--muted); stroke: var(--muted); }
+.key.note-a { fill: var(--note-a); stroke: var(--note-a); }
+.key.note-b { fill: var(--note-b); stroke: var(--note-b); }
+.key:hover { stroke: var(--accent); stroke-width: 2; }
+.key-label { font-size: 11px; font-weight: 700; text-anchor: middle; fill: var(--key-ink); pointer-events: none; }
+.key-label.on-note { fill: #fff; }
+.key-label.faint { fill: var(--muted); font-weight: 500; font-size: 9.5px; }
+.span-arc { fill: none; stroke: var(--muted); stroke-width: 1.5; pointer-events: none; }
+.span-text { font-size: 9.5px; font-weight: 700; text-anchor: middle; fill: var(--muted); pointer-events: none; }
+
+.fb-wood { fill: var(--surface-2); }
+.fb-wire { stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 2; }
+.fb-nut { stroke: var(--text); stroke-width: 5; stroke-linecap: round; }
+.fb-string { stroke: var(--muted); }
+.fb-inlay { fill: var(--border); }
+.fb-num { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.fb-cell { fill: transparent; cursor: pointer; }
+.fb-cell:hover { fill: var(--accent-soft); }
+.fb-link { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-opacity: 0.5; pointer-events: none; }
+.dot { pointer-events: none; }
+.dot circle { stroke-width: 2; }
+.dot text { font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #fff; }
+.dot.note-a circle { fill: var(--note-a); stroke: var(--note-a); }
+.dot.note-b circle { fill: var(--note-b); stroke: var(--note-b); }
+.dot.faint circle { fill: var(--surface); stroke-dasharray: 3 2; }
+.dot.faint.note-a text { fill: var(--note-a); }
+.dot.faint.note-b text { fill: var(--note-b); }
+
+/* ---------- Resultado ---------- */
+.result-card { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.2fr); gap: 8px 24px; }
+@media (max-width: 760px) { .result-card { grid-template-columns: minmax(0, 1fr); } }
+.result-card h2 { font-size: 1.5rem; margin: 0; }
+.result-card h2::first-letter { text-transform: uppercase; }
+.notes-line { font-size: 1.1rem; margin: 4px 0 0; }
+.notes-line .a { color: var(--note-a); font-weight: 700; }
+.notes-line .b { color: var(--note-b); font-weight: 700; }
+.abbr { display: inline-block; font-weight: 700; font-size: 1.1rem; margin-right: 6px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
+.fact { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 6px 10px; }
+.fact b { display: block; font-size: 1.05rem; }
+.fact span { font-size: 0.78rem; color: var(--muted); }
+.fact.perfect { border-color: var(--tonica); background: var(--tonica-soft); }
+.fact.imperfect, .fact.fourth { border-color: var(--subdominante); background: var(--subdominante-soft); }
+.fact.dis { border-color: var(--dominante); background: var(--dominante-soft); }
+.play { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.explain { margin: 0; padding-left: 1.2em; }
+.explain li { margin-bottom: 4px; }
+.warn { color: var(--dominante); }
+
+/* ---------- Tarjetas ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.grid p { margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.pick {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 4px 10px; cursor: pointer; text-align: left;
+}
+.pick:hover { border-color: var(--accent); }
+.pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pick b { font-size: 0.98rem; }
+.pick span { font-size: 0.78rem; color: var(--muted); }
+.pick[aria-current='true'] { border-color: var(--note-b); box-shadow: inset 0 0 0 1px var(--note-b); background: var(--tonica-soft); }
+
+.bottom { display: grid; grid-template-columns: minmax(300px, 1.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .bottom { grid-template-columns: minmax(0, 1fr); } }
+.table-card p { margin: -6px 0 8px; }
+.table-wrap { overflow-x: auto; }
+.iv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.iv-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.8rem; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.iv-table td { padding: 0; border-bottom: 1px solid var(--border); }
+.iv-table td.num { padding: 5px 8px; color: var(--muted); }
+.iv-table button {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 5px 8px; cursor: pointer; border-radius: 6px;
+}
+.iv-table button:hover { background: var(--accent-soft); }
+.iv-table button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.iv-table button[aria-current='true'] { background: var(--tonica-soft); font-weight: 700; }
+.iv-table .muted { font-size: 0.82rem; }
+.learn p, .learn ul { margin: 0 0 8px; }
+.learn ul { padding-left: 1.2em; }
+.learn li { margin-bottom: 4px; }

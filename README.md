@@ -56,9 +56,25 @@ Todas las notas del mástil, escalas y arpegios en cualquier tonalidad, formas C
 
 <a href="https://agustiniano.github.io/MusicTools/fretboard/"><img src="docs/img/fretboard.png" alt="Mástil de guitarra con todas las notas en afinación estándar" width="100%"></a>
 
+### 🔍 Buscador de escalas
+
+Elige notas en un piano o en el mástil, o escribe notas y acordes (`C E G`, `Am F C G`), y descubre qué escalas y tonalidades las contienen, ordenadas de la más probable a la menos, con sus acordes y enlaces a la rueda y al mástil.
+
+**[Probar el buscador de escalas →](https://agustiniano.github.io/MusicTools/scale-finder/)**
+
+<a href="https://agustiniano.github.io/MusicTools/scale-finder/"><img src="docs/img/scale-finder.png" alt="Buscador de escalas con la progresión C G Am F y C mayor como primer resultado" width="100%"></a>
+
+### 📏 Calculadora de intervalos
+
+Elige dos notas, o una nota y un intervalo, y descubre su nombre y su calidad, los semitonos, la inversión, los intervalos compuestos y las enarmonías. Escúchalo melódico o armónico y míralo en el piano o en el mástil.
+
+**[Probar la calculadora de intervalos →](https://agustiniano.github.io/MusicTools/interval-calculator/)**
+
+<a href="https://agustiniano.github.io/MusicTools/interval-calculator/"><img src="docs/img/interval-calculator.png" alt="Calculadora de intervalos mostrando una tercera mayor de C4 a E4 en el piano" width="100%"></a>
+
 ### 🔜 Próximamente
 
-- **Buscador de escalas:** ya está en camino.
+- **Dominantes secundarias y acordes prestados:** una extensión de la rueda de acordes.
 
 ¿Tienes una idea para una herramienta nueva? [Abre un issue](https://github.com/Agustiniano/MusicTools/issues) y cuéntala.
 

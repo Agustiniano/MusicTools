@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Explorador del mástil · MusicTools</title>
+  <meta name="description" content="Explora el mástil de la guitarra: todas las notas, escalas y arpegios en cualquier tonalidad, formas CAGED, afinaciones alternativas, vista para zurdos y un quiz para aprender las notas." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Explorador del mástil</span>
+    <span class="spacer"></span>
+    <span class="muted small" id="notation-label">Notación</span>
+    <div class="segmented" id="notation" role="group" aria-labelledby="notation-label">
+      <button type="button" data-latin="false" aria-pressed="true">C D E</button>
+      <button type="button" data-latin="true" aria-pressed="false">Do Re Mi</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card toolbar" aria-label="Qué mostrar">
+      <div class="segmented modes" id="mode" role="group" aria-label="Modo">
+        <button type="button" data-mode="notes" aria-pressed="true">Notas</button>
+        <button type="button" data-mode="scales" aria-pressed="false">Escalas</button>
+        <button type="button" data-mode="arps" aria-pressed="false">Arpegios</button>
+        <button type="button" data-mode="caged" aria-pressed="false">CAGED</button>
+        <button type="button" data-mode="quiz" aria-pressed="false">Quiz</button>
+      </div>
+
+      <div class="controls">
+        <!-- Controles compartidos por escalas, arpegios y CAGED -->
+        <label class="field" data-show="scales arps caged">Raíz <select id="root"></select></label>
+
+        <label class="field" data-show="scales">Escala <select id="scale"></select></label>
+        <label class="field" data-show="arps">Acorde <select id="chord"></select></label>
+
+        <div class="field" data-show="caged">
+          <span id="quality-label">Acorde</span>
+          <div class="segmented" id="quality" role="group" aria-labelledby="quality-label">
+            <button type="button" data-quality="maj" aria-pressed="true">Mayor</button>
+            <button type="button" data-quality="min" aria-pressed="false">Menor</button>
+          </div>
+        </div>
+        <div class="field" data-show="caged">
+          <span id="shape-label">Forma</span>
+          <div class="segmented" id="shape" role="group" aria-labelledby="shape-label">
+            <button type="button" data-shape="all" aria-pressed="true">Todas</button>
+            <button type="button" data-shape="C" aria-pressed="false">C</button>
+            <button type="button" data-shape="A" aria-pressed="false">A</button>
+            <button type="button" data-shape="G" aria-pressed="false">G</button>
+            <button type="button" data-shape="E" aria-pressed="false">E</button>
+            <button type="button" data-shape="D" aria-pressed="false">D</button>
+          </div>
+        </div>
+        <label class="field" data-show="caged">Escala de fondo
+          <select id="caged-bg">
+            <option value="none">Ninguna</option>
+            <option value="pent">Pentatónica</option>
+            <option value="full">Escala completa</option>
+          </select>
+        </label>
+
+        <div class="field" data-show="scales arps caged">
+          <span id="labels-label">Etiquetas</span>
+          <div class="segmented" id="labels" role="group" aria-labelledby="labels-label">
+            <button type="button" data-labels="names" aria-pressed="true">Notas</button>
+            <button type="button" data-labels="degrees" aria-pressed="false">Grados</button>
+          </div>
+        </div>
+
+        <label class="check" data-show="notes"><input type="checkbox" id="naturals" /> Solo notas naturales</label>
+        <div class="field wide" data-show="notes">
+          <span id="highlight-label">Resaltar</span>
+          <div class="chips" id="highlight" role="group" aria-labelledby="highlight-label"></div>
+        </div>
+
+        <button class="btn primary" type="button" id="play" data-show="scales arps caged">▶ Tocar</button>
+
+        <!-- Quiz -->
+        <div class="field" data-show="quiz">
+          <span id="qtype-label">Tipo</span>
+          <div class="segmented" id="qtype" role="group" aria-labelledby="qtype-label">
+            <button type="button" data-qtype="name" aria-pressed="true">¿Qué nota es?</button>
+            <button type="button" data-qtype="find" aria-pressed="false">Encuentra la nota</button>
+          </div>
+        </div>
+        <label class="field" data-show="quiz">Hasta el traste
+          <select id="qmax">
+            <option value="3">3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+            <option value="12">12</option>
+            <option value="99">Todo el mástil</option>
+          </select>
+        </label>
+        <label class="check" data-show="quiz"><input type="checkbox" id="qnaturals" /> Solo naturales</label>
+        <div class="field wide" data-show="quiz">
+          <span id="qstrings-label">Cuerdas</span>
+          <div class="chips" id="qstrings" role="group" aria-labelledby="qstrings-label"></div>
+        </div>
+      </div>
+
+      <p class="unsupported muted" id="caged-unsupported" hidden>
+        Las formas CAGED necesitan una guitarra de seis cuerdas con los intervalos de la afinación estándar
+        (estándar, medio tono abajo o un tono abajo). Cambia la afinación en las opciones del mástil.
+      </p>
+    </section>
+
+    <section class="card quiz-card" id="quiz-card" aria-label="Quiz" data-show="quiz">
+      <div class="quiz-head">
+        <p class="prompt" id="quiz-prompt" aria-live="polite">Pulsa «Empezar» para la primera pregunta.</p>
+        <button class="btn primary" type="button" id="quiz-start">Empezar</button>
+      </div>
+      <div class="answers" id="answers" role="group" aria-label="Respuestas"></div>
+      <p class="score muted" id="quiz-score">Aciertos: 0 de 0</p>
+    </section>
+
+    <section class="card board-card" aria-label="Mástil">
+      <div class="board-wrap" id="board-wrap">
+        <svg id="board" role="application" tabindex="0"
+             aria-label="Mástil. Toca un traste para oír la nota, o usa las flechas para moverte y Enter para tocar."
+             aria-describedby="info"></svg>
+      </div>
+      <div class="board-foot">
+        <p class="info" id="info" aria-live="polite"></p>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </section>
+
+    <div class="bottom">
+      <section class="card">
+        <h2>Opciones del mástil</h2>
+        <div class="options">
+          <label class="field">Afinación <select id="tuning"></select></label>
+          <label class="field">Trastes
+            <select id="frets">
+              <option value="12">12</option>
+              <option value="15">15</option>
+              <option value="19">19</option>
+              <option value="22">22</option>
+              <option value="24">24</option>
+            </select>
+          </label>
+          <div class="field">
+            <span id="acc-label">Alteraciones</span>
+            <div class="segmented" id="acc" role="group" aria-labelledby="acc-label">
+              <button type="button" data-flats="false" aria-pressed="true">♯</button>
+              <button type="button" data-flats="true" aria-pressed="false">♭</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="lefty" /> Vista para zurdos</label>
+        </div>
+        <p class="muted small">Las alteraciones eligen cómo se nombran las notas sueltas (C♯ o D♭). En escalas y arpegios cada nota se escribe según la tonalidad.</p>
+      </section>
+
+      <section class="card learn" id="learn" aria-live="polite"></section>
+    </div>
+  </main>
+  <footer class="site-footer">MusicTools · hecho para aprender</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -39,6 +39,16 @@ const state = {
   flash: new Set(),
 };
 
+// Parámetros de la URL (por ejemplo, desde el Buscador de escalas): ?mode=scales&root=Eb&scale=minor
+{
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode');
+  if (MODES.includes(mode) && mode !== 'quiz') state.mode = mode;
+  if (F.ROOTS.some((r) => r.id === params.get('root'))) state.rootId = params.get('root');
+  if (F.SCALES.some((x) => x.id === params.get('scale'))) state.scaleId = params.get('scale');
+  if (F.CHORDS.some((x) => x.id === params.get('chord'))) state.chordId = params.get('chord');
+}
+
 function save() {
   const keys = ['mode', 'latin', 'rootId', 'scaleId', 'chordId', 'quality', 'shape', 'cagedBg', 'labels',
     'naturals', 'highlight', 'tuningId', 'frets', 'flats', 'lefty', 'qtype', 'qmax', 'qnaturals', 'qstrings'];

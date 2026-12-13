@@ -14,6 +14,20 @@ const state = {
   progression: Array.isArray(saved.progression) ? saved.progression.filter((d) => d >= 0 && d < 7) : [0, 4, 5, 3],
   angle: 0, // rotación visible del disco, en grados
 };
+// Parámetros de la URL (por ejemplo, desde el Buscador de escalas): ?root=Eb&minor=1
+{
+  const params = new URLSearchParams(location.search);
+  const m = (params.get('root') || '').match(/^([A-G])(s|b)?$/);
+  if (m) {
+    const tonic = T.note(T.LETTERS.indexOf(m[1]), m[2] === 's' ? 1 : m[2] === 'b' ? -1 : 0);
+    const minor = params.get('minor') === '1';
+    const major = (((T.pc(tonic) + (minor ? 3 : 0)) % 12) + 12) % 12;
+    state.pos = (major * 7) % 12;
+    state.minor = minor;
+    // Posición 6: G♭ (o su relativa E♭ menor) si la tónica se escribe con bemol.
+    if (state.pos === 6) state.useGb = tonic.a < 0;
+  }
+}
 state.angle = -state.pos * 30;
 
 function persist() {

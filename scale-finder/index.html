@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buscador de escalas · MusicTools</title>
+  <meta name="description" content="Elige notas en un piano o en el mástil, o escribe notas y acordes, y descubre qué escalas y tonalidades las contienen, ordenadas, con sonido y enlaces a la Rueda de acordes y al Explorador del mástil." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Buscador de escalas</span>
+    <span class="spacer"></span>
+    <span class="muted small" id="notation-label">Notación</span>
+    <div class="segmented" id="notation" role="group" aria-labelledby="notation-label">
+      <button type="button" data-latin="false" aria-pressed="true">C D E</button>
+      <button type="button" data-latin="true" aria-pressed="false">Do Re Mi</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card input-card" aria-labelledby="input-title">
+      <div class="input-head">
+        <h2 id="input-title">Tus notas</h2>
+        <div class="segmented" id="instrument" role="group" aria-label="Instrumento">
+          <button type="button" data-instrument="piano" aria-pressed="true">Piano</button>
+          <button type="button" data-instrument="guitar" aria-pressed="false">Guitarra</button>
+        </div>
+      </div>
+
+      <div class="instrument-wrap">
+        <svg id="piano" class="piano" role="img" aria-label="Teclado de piano. Toca una tecla para elegir o quitar esa nota."></svg>
+        <svg id="guitar" class="guitar" role="img" aria-label="Mástil de guitarra en afinación estándar. Toca un traste para elegir o quitar esa nota." hidden></svg>
+      </div>
+
+      <div class="field wide">
+        <span id="chips-label">Notas</span>
+        <div class="chips" id="chips" role="group" aria-labelledby="chips-label"></div>
+      </div>
+
+      <form class="text-row" id="text-form">
+        <label class="text-field">
+          <span>O escribe notas o acordes</span>
+          <input type="text" id="text" autocomplete="off" spellcheck="false" placeholder="C E G · Do Mi Sol · Am F C G · Dm7 G7 Cmaj7" />
+        </label>
+        <div class="segmented" id="text-mode" role="group" aria-label="Cómo leer las letras solas">
+          <button type="button" data-tmode="auto" aria-pressed="true">Automático</button>
+          <button type="button" data-tmode="notes" aria-pressed="false">Notas</button>
+          <button type="button" data-tmode="chords" aria-pressed="false">Acordes</button>
+        </div>
+        <button class="btn primary" type="submit">Buscar</button>
+      </form>
+      <p class="parse muted small" id="parse" aria-live="polite"></p>
+
+      <div class="actions">
+        <label class="field">Tónica
+          <select id="tonic"></select>
+        </label>
+        <label class="check"><input type="checkbox" id="partial" /> Mostrar escalas a las que les falta una nota</label>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="play-input">▶ Tocar tus notas</button>
+        <button class="btn" type="button" id="clear">Borrar</button>
+      </div>
+    </section>
+
+    <section class="card results-card" aria-labelledby="results-title">
+      <h2 id="results-title">Escalas que contienen tus notas</h2>
+      <p class="muted" id="results-empty">Elige al menos una nota en el teclado, en el mástil o con los botones, o escribe notas o acordes.</p>
+      <div class="results" id="results" role="list"></div>
+      <button class="btn small" type="button" id="more" hidden>Ver todas</button>
+      <div id="partial-wrap" hidden>
+        <h3>Casi: les falta una de tus notas</h3>
+        <div class="results" id="partial-results" role="list"></div>
+      </div>
+    </section>
+
+    <div class="bottom">
+      <section class="card detail" id="detail" aria-live="polite" hidden></section>
+      <section class="card learn">
+        <h2>Cómo funciona</h2>
+        <p>Una escala es un conjunto de notas. El buscador prueba las 12 escalas del Explorador del mástil desde las 12 notas posibles y se queda con las que contienen todas tus notas.</p>
+        <p>Muchas escalas comparten las mismas notas: C mayor, A menor natural y D dórica usan las siete teclas blancas. Lo que cambia es la <b>tónica</b>, la nota que suena a «casa». Por eso el orden favorece:</p>
+        <ul>
+          <li>las escalas cuya tónica está entre tus notas, y más si también tocas su 3.ª y su 5.ª;</li>
+          <li>la tónica del primer acorde (y del último) cuando escribes una progresión;</li>
+          <li>las escalas más habituales (mayor, menor, pentatónicas) y las que tienen menos notas de más.</li>
+        </ul>
+        <p>Si sabes cuál es la tónica, elígela arriba para ver solo las escalas que empiezan en ella. Con pocas notas hay muchas respuestas; cada nota que agregas descarta escalas.</p>
+        <p class="muted small">En la lista, <span class="tag-extra">+ F</span> son las notas de la escala que no tocaste.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">MusicTools · hecho para aprender</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

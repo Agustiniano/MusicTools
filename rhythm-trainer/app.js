@@ -367,6 +367,12 @@ $('pad').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (run?.mode === 'play') registerTap(e.timeStamp);
 });
+// Con el pad enfocado, Enter también cuenta como toque.
+$('pad').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!e.repeat && run?.mode === 'play') registerTap(e.timeStamp);
+});
 
 $('bpm-slider').addEventListener('input', (e) => setBpm(e.target.value));
 $('bpm').addEventListener('change', (e) => setBpm(e.target.value));

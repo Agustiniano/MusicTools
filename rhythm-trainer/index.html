@@ -20,7 +20,8 @@
   </header>
 
   <!-- ================= Leer y tocar ================= -->
-  <main class="layout" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
+  <main>
+  <div class="layout" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
     <section class="card main-card" aria-label="Ejercicio">
       <div class="sheet" id="sheet" aria-live="off"></div>
 
@@ -90,10 +91,10 @@
         </ul>
       </section>
     </div>
-  </main>
+  </div>
 
   <!-- ================= Secuenciador ================= -->
-  <main class="layout groove-layout" id="panel-groove" role="tabpanel" aria-labelledby="tab-groove" hidden>
+  <div class="layout groove-layout" id="panel-groove" role="tabpanel" aria-labelledby="tab-groove" hidden>
     <section class="card main-card" aria-label="Secuenciador de grooves">
       <div class="transport">
         <button class="btn primary play" type="button" id="g-play" aria-pressed="false">▶ Iniciar</button>
@@ -133,6 +134,7 @@
         </ul>
       </section>
     </div>
+  </div>
   </main>
 
   <footer class="site-footer">MusicTools · hecho para aprender</footer>

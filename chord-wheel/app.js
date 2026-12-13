@@ -152,8 +152,9 @@ function buildWheel() {
       upright.append(label);
       labelG.append(upright);
       disk.append(path);
-      path.addEventListener('pointerenter', () => { const c = cells.find((x) => x.path === path); if (c?.ext) highlightArrow(c.ext); });
-      cells.push({ pos, ring, path, upright, label });
+      const cell = { pos, ring, path, upright, label };
+      path.addEventListener('pointerenter', () => { if (cell.ext) highlightArrow(cell.ext); });
+      cells.push(cell);
     }
   }
   for (const c of cells) disk.append(c.upright.parentNode); // etiquetas encima de las celdas

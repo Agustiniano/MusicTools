@@ -99,3 +99,7 @@ test('V/IV en tríada es diatónico; con séptima ya no', () => {
   assert.ok(!isDiatonic(secondaryDominant(C, 3, true), C));
   assert.ok(!isDiatonic(secondaryDominant(C, 1), C));
 });
+
+test('un elemento no válido da un error claro', () => {
+  for (const t of [7, 'xx:1', null]) assert.throws(() => progressionItem(C, t), /no válido/);
+});

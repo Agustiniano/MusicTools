@@ -371,10 +371,11 @@ export function isProgressionToken(t) {
 // Devuelve { chord, roman, fn, kind, target? }.
 export function progressionItem(scale, token, { seventh = false, minor = false } = {}) {
   const tonic = minor ? scale[5] : scale[0];
-  if (Number.isInteger(token)) {
+  if (Number.isInteger(token) && token >= 0 && token < 7) {
     const info = minor ? MINOR_ROMAN[token] : DEGREES[token];
     return { chord: diatonicChord(scale, token, seventh), roman: seventh ? info.roman7 : info.roman, fn: info.fn, kind: 'diatonic' };
   }
+  if (!isProgressionToken(token)) throw new TypeError(`Elemento de progresión no válido: ${String(token)}`);
   const [, kind, ds] = token.match(TOKEN_RE);
   const d = Number(ds);
   if (kind === 'sd' || kind === 'lt') {

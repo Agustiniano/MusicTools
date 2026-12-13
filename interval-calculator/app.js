@@ -447,7 +447,9 @@ function renderInversion(res) {
   if (top) {
     const octaves = I.reduce(res.number).octaves;
     const how = octaves ? `la parte simple (${I.abbr(I.simpleOf(res))})` : 'el intervalo';
-    para(box, `Para invertir ${how}, la nota de abajo sube por encima de la otra: ${pn(upper)} → ${pn(top)}.`);
+    const up = Math.round((I.midiOf(top) - I.midiOf(lower)) / 12);
+    const by = up === 1 ? 'una octava' : `${up} octavas`;
+    para(box, `Para invertir ${how}, ${pn(lower)} sube ${by} y queda por encima de ${pn(upper)}: el nuevo intervalo va de ${pn(upper)} a ${pn(top)}.`);
     para(box, `${I.abbr(I.simpleOf(res))} + ${I.abbr(inv)}: los números suman 9 y los semitonos ${I.simpleOf(res).semis} + ${inv.semis} = 12.`, 'muted small');
     const row = document.createElement('div');
     row.className = 'play';

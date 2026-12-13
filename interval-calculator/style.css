@@ -76,7 +76,7 @@ select {
 .key.note-b { fill: var(--note-b); stroke: var(--note-b); }
 .key:hover { stroke: var(--accent); stroke-width: 2; }
 .key-label { font-size: 11px; font-weight: 700; text-anchor: middle; fill: var(--key-ink); pointer-events: none; }
-.key-label.on-note { fill: #fff; }
+.key-label.on-note { fill: var(--surface); }
 .key-label.faint { fill: var(--muted); font-weight: 500; font-size: 9.5px; }
 .span-arc { fill: none; stroke: var(--muted); stroke-width: 1.5; pointer-events: none; }
 .span-text { font-size: 9.5px; font-weight: 700; text-anchor: middle; fill: var(--muted); pointer-events: none; }
@@ -92,7 +92,7 @@ select {
 .fb-link { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-opacity: 0.5; pointer-events: none; }
 .dot { pointer-events: none; }
 .dot circle { stroke-width: 2; }
-.dot text { font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #fff; }
+.dot text { font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--surface); }
 .dot.note-a circle { fill: var(--note-a); stroke: var(--note-a); }
 .dot.note-b circle { fill: var(--note-b); stroke: var(--note-b); }
 .dot.faint circle { fill: var(--surface); stroke-dasharray: 3 2; }

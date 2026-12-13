@@ -13,7 +13,7 @@ MusicTools es una colección de herramientas interactivas para aprender música,
 ```
 index.html          Página de inicio: una tarjeta por herramienta
 assets/base.css     Tema compartido (variables de color, modo oscuro, .btn, .segmented, .card)
-assets/rhythm/      Módulos de ritmo compartidos: compases, acentos, programador de audio y clics
+assets/rhythm/      Módulos de ritmo compartidos: compases, acentos, programador de audio, clics y batería
 <herramienta>/      Una carpeta por herramienta
   index.html
   style.css         Estilos propios de la herramienta

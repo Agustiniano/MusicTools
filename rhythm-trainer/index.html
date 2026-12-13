@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Entrenador de ritmo · MusicTools</title>
+  <meta name="description" content="Lee ritmos en partitura y tócalos a tiempo, con niveles de dificultad y evaluación de cada nota. Incluye un secuenciador de grooves de batería." />
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Music<span>Tools</span></a>
+    <span class="muted">/ Entrenador de ritmo</span>
+    <span class="spacer"></span>
+    <div class="segmented" role="tablist" aria-label="Modo">
+      <button type="button" role="tab" id="tab-read" aria-controls="panel-read" aria-selected="true" aria-pressed="true">Leer y tocar</button>
+      <button type="button" role="tab" id="tab-groove" aria-controls="panel-groove" aria-selected="false" aria-pressed="false">Secuenciador</button>
+    </div>
+  </header>
+
+  <!-- ================= Leer y tocar ================= -->
+  <main>
+  <div class="layout" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
+    <section class="card main-card" aria-label="Ejercicio">
+      <div class="sheet" id="sheet" aria-live="off"></div>
+
+      <div class="pad-row">
+        <button class="btn" type="button" id="new">↻ Nuevo ritmo</button>
+        <button class="btn" type="button" id="listen" aria-pressed="false">▶ Escuchar</button>
+        <button class="btn primary play" type="button" id="play" aria-pressed="false">● Tocar</button>
+      </div>
+
+      <button class="tap-pad" type="button" id="pad" aria-describedby="pad-help">
+        <span class="pad-main" id="pad-text">Toca aquí</span>
+        <span class="pad-sub muted" id="pad-help">o usa la barra espaciadora</span>
+      </button>
+
+      <div class="result" id="result" aria-live="polite">
+        <p class="muted">Pulsa <strong>Tocar</strong>: suena un compás de cuenta y luego tocas el ritmo con el clic del metrónomo.</p>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2>Nivel</h2>
+        <div class="chips" id="levels" role="group" aria-label="Nivel de dificultad"></div>
+        <p class="muted small" id="level-help"></p>
+        <p class="muted small" id="best"></p>
+      </section>
+
+      <section class="card">
+        <h2>Ejercicio</h2>
+        <div class="row">
+          <label>Compás</label>
+          <div class="chips" id="meters" role="group" aria-label="Compás"></div>
+        </div>
+        <div class="row">
+          <label>Largo</label>
+          <div class="chips" id="lengths" role="group" aria-label="Cantidad de compases"></div>
+        </div>
+        <div class="row">
+          <label for="bpm">Tempo</label>
+          <input id="bpm-slider" class="slider" type="range" min="40" max="160" step="1" value="70" aria-label="Tempo" />
+          <input id="bpm" type="number" min="40" max="160" value="70" /> <span class="muted small">BPM</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Ayudas</h2>
+        <label class="check"><input type="checkbox" id="opt-count" /> Mostrar el conteo</label>
+        <label class="check"><input type="checkbox" id="opt-click" /> Clic del metrónomo al tocar</label>
+        <label class="check"><input type="checkbox" id="opt-guide" /> Escuchar el ritmo mientras tocas</label>
+        <label class="check"><input type="checkbox" id="opt-tapsound" /> Sonido al tocar</label>
+        <div class="row">
+          <label for="latency">Compensar</label>
+          <input id="latency" type="number" min="-300" max="300" step="5" value="0" /> <span class="muted small">ms</span>
+        </div>
+        <p class="muted small">Si todas tus notas salen tarde por igual, puede ser la demora del audio o de tus auriculares: escribe aquí esos milisegundos para descontarlos.</p>
+      </section>
+
+      <section class="card learn">
+        <h2>Cómo leer el ritmo</h2>
+        <ul>
+          <li><strong>Negra</strong>: dura un pulso. La <strong>blanca</strong> (cabeza hueca) dura dos.</li>
+          <li><strong>Corcheas</strong>: dos por pulso, unidas por una barra. Las <strong>semicorcheas</strong> llevan dos barras y caben cuatro por pulso.</li>
+          <li>El <strong>puntillo</strong> suma la mitad de la figura: una negra con puntillo dura un pulso y medio.</li>
+          <li>El <strong>tresillo</strong> (con un 3) reparte el pulso en tres partes iguales.</li>
+          <li>Los <strong>silencios</strong> también cuentan: no toques, pero sigue contando.</li>
+          <li><strong>Cuenta en voz alta</strong>: "1 y 2 y" para corcheas, "1 e y a" para semicorcheas, "1 la li" para tresillos.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= Secuenciador ================= -->
+  <div class="layout groove-layout" id="panel-groove" role="tabpanel" aria-labelledby="tab-groove" hidden>
+    <section class="card main-card" aria-label="Secuenciador de grooves">
+      <div class="transport">
+        <button class="btn primary play" type="button" id="g-play" aria-pressed="false">▶ Iniciar</button>
+        <div class="row">
+          <label for="g-bpm">Tempo</label>
+          <input id="g-bpm-slider" class="slider" type="range" min="50" max="200" step="1" value="100" aria-label="Tempo del groove" />
+          <input id="g-bpm" type="number" min="50" max="200" value="100" />
+        </div>
+      </div>
+      <div class="grid-scroll">
+        <div class="grid" id="grid" role="grid" aria-label="Cuadrícula de pasos"></div>
+      </div>
+      <p class="hint muted">Toca una casilla para agregar un golpe, otra vez para acentuarlo y una tercera para quitarlo. Toca el nombre de un instrumento para silenciarlo.</p>
+      <div class="row center">
+        <label for="g-grid">Cuadrícula</label>
+        <select id="g-grid"></select>
+        <label for="g-swing">Swing</label>
+        <input id="g-swing" class="slider swing" type="range" min="50" max="75" step="1" value="50" />
+        <span class="muted small" id="g-swing-val">recto</span>
+        <button class="btn small" type="button" id="g-clear">Limpiar</button>
+      </div>
+      <p class="muted small preset-info" id="g-info"></p>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2>Grooves para empezar</h2>
+        <div id="presets"></div>
+      </section>
+      <section class="card learn">
+        <h2>Cómo practicar con grooves</h2>
+        <ul>
+          <li><strong>Escucha cada pista sola.</strong> Silencia las demás y canta o palmea esa parte hasta que la sientas.</li>
+          <li><strong>Cuenta las semicorcheas</strong>: cada columna es una parte de "1 e y a 2 e y a…". Las columnas sombreadas son los pulsos.</li>
+          <li><strong>Prueba el swing.</strong> Al subirlo, la segunda semicorchea de cada par se retrasa: así suenan el shuffle y el hip hop.</li>
+          <li><strong>Crea variaciones.</strong> Cambia un solo golpe del bombo o la caja y escucha cómo cambia el carácter del groove.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  </main>
+
+  <footer class="site-footer">MusicTools · hecho para aprender</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

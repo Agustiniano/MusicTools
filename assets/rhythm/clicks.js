@@ -21,6 +21,9 @@ export function ensureAudio() {
 
 export const audioContext = () => ctx;
 
+/** Nodo de salida general (con el volumen), para conectar otros sonidos. */
+export const outputNode = () => master;
+
 /** Volumen general, de 0 a 1. */
 export function setVolume(v) {
   if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.01);

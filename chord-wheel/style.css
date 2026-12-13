@@ -44,6 +44,11 @@
 .cell.in-win.subdominante { fill: var(--subdominante-soft); }
 .cell.in-win.dominante { fill: var(--dominante-soft); }
 .cell.in-win:hover { filter: brightness(0.95); }
+.cell.ext.tonica { fill: var(--tonica-soft); }
+.cell.ext.subdominante { fill: var(--subdominante-soft); }
+.cell.ext.dominante { fill: var(--dominante-soft); }
+.cell.ext { opacity: 0.85; }
+.label.ext { fill: var(--text); }
 .cell.flash { fill: var(--accent-soft) !important; }
 
 .label { pointer-events: none; text-anchor: middle; dominant-baseline: central; fill: var(--muted); font-weight: 600; }
@@ -70,6 +75,13 @@
 .numeral.tonica { fill: var(--tonica); }
 .numeral.subdominante { fill: var(--subdominante); }
 .numeral.dominante { fill: var(--dominante); }
+.win-outline.ghost { stroke-width: 3; stroke-dasharray: 9 6; opacity: 0.8; }
+.ext-layer { transition: opacity 0.15s; pointer-events: none; }
+.ext-layer.hidden { opacity: 0; }
+.ext-numeral { font-size: 11px; }
+.sec-arrow { fill: none; stroke: var(--dominante); stroke-width: 2; stroke-linecap: round; opacity: 0.35; transition: opacity 0.15s; }
+.sec-arrow.active { opacity: 1; stroke-width: 3; }
+.arrow-head { fill: var(--dominante); }
 .tonic-ring { fill: none; stroke: var(--tonica); stroke-width: 2.5; stroke-dasharray: 5 4; pointer-events: none; }
 
 .hub { fill: var(--surface); stroke: var(--border); stroke-width: 2; }
@@ -163,6 +175,7 @@ table.chords td.notes { color: var(--muted); }
 .prog-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
 .prog-chip { border-radius: 8px; padding: 4px 10px; background: var(--surface-2); border: 1px solid var(--border); text-align: center; }
 .prog-chip small { display: block; font-family: Georgia, serif; font-weight: 700; font-size: 0.75rem; }
+.prog-chip.ext { border-style: dashed; }
 .prog-chip.playing { border-color: var(--accent); background: var(--accent-soft); }
 
 .progressions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -219,3 +232,6 @@ textarea {
 .howto li { margin-bottom: 6px; }
 
 code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 0.9em; }
+
+.lt-check { margin-top: 10px; font-size: 0.85rem; color: var(--muted); align-items: flex-start; }
+.lt-check input { margin-top: 3px; }

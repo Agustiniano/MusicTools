@@ -247,3 +247,146 @@ export function detectKey(text, useGb = false) {
   }
   return best;
 }
+
+// ---------- Más allá de la tonalidad: dominantes secundarias y acordes prestados ----------
+// Un elemento de la progresión es un número (grado diatónico 0-6 de la escala mayor de la rueda)
+// o un texto "tipo:grado":
+//   'sd:d' dominante secundaria (V/x) que resuelve al grado d
+//   'lt:d' sensible secundaria (vii°/x) que resuelve al grado d
+//   'pm:d' grado d de la menor paralela de la tónica mayor (préstamo en modo mayor)
+//   'pM:d' grado d de la mayor paralela de la tónica menor (préstamo en modo menor)
+// Todo se expresa respecto de la escala mayor de la rueda, así la progresión se transporta al girar.
+
+const TRIAD_STEPS = { maj: [4, 7], min: [3, 7], dim: [3, 6], aug: [4, 8] };
+const TRIAD_SUFFIX = { maj: '', min: 'm', dim: '°', aug: '+' };
+const SEVENTH_STEP = { maj7: 11, 7: 10, m7: 10, 'm7♭5': 10, '°7': 9 };
+
+// Arma un acorde por terceras desde una fundamental, respetando las letras.
+// seventh: null o uno de 'maj7', '7', 'm7', 'm7♭5', '°7'.
+export function buildChord(root, quality, seventh = null) {
+  const p = pc(root);
+  const steps = [...TRIAD_STEPS[quality]];
+  if (seventh) steps.push(SEVENTH_STEP[seventh]);
+  const notes = [root];
+  steps.forEach((s, i) => {
+    const l = (root.l + 2 * (i + 1)) % 7;
+    notes.push(note(l, accidentalFor(l, (p + s) % 12)));
+  });
+  return { root, quality, suffix: seventh || TRIAD_SUFFIX[quality], notes };
+}
+
+const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10];
+export function naturalMinorScale(tonic) {
+  const t = pc(tonic);
+  return MINOR_STEPS.map((step, i) => {
+    const l = (tonic.l + i) % 7;
+    return note(l, accidentalFor(l, (t + step) % 12));
+  });
+}
+
+// Si la fundamental quedó con doble alteración, usa su enarmónico más simple.
+function tidy(chord, seventh) {
+  if (Math.abs(chord.root.a) < 2) return chord;
+  const root = simplest(pc(chord.root), chord.root.a < 0);
+  return buildChord(root, chord.quality, seventh ? chord.suffix : null);
+}
+
+// V/x: acorde mayor (o V7) una quinta justa arriba del grado d.
+export function secondaryDominant(scale, d, seventh = false) {
+  const t = scale[d];
+  const l = (t.l + 4) % 7;
+  return tidy(buildChord(note(l, accidentalFor(l, (pc(t) + 7) % 12)), 'maj', seventh ? '7' : null), seventh);
+}
+
+// vii°/x: acorde disminuido medio tono abajo del grado d. Con séptima es °7 si el destino
+// es menor y ø7 (m7♭5) si es mayor.
+export function secondaryLeadingTone(scale, d, seventh = false) {
+  const t = scale[d];
+  const l = (t.l + 6) % 7;
+  const targetMinor = diatonicChord(scale, d).quality === 'min';
+  const sev = seventh ? (targetMinor ? '°7' : 'm7♭5') : null;
+  return tidy(buildChord(note(l, accidentalFor(l, (pc(t) + 11) % 12)), 'dim', sev), seventh);
+}
+
+// Escala paralela: menor natural de la tónica mayor, o mayor de la tónica menor (scale[5]).
+export function parallelScale(scale, fromMinor) {
+  return fromMinor ? majorScale(scale[5]) : naturalMinorScale(scale[0]);
+}
+
+export function borrowedChord(scale, d, fromMinor, seventh = false) {
+  return tidy(diatonicChord(parallelScale(scale, fromMinor), d, seventh), seventh);
+}
+
+// Cifrado romano de un acorde respecto de una tónica, con ♭/♯ si su fundamental no está en
+// la escala de referencia (mayor, o menor natural si minorRef).
+const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const ROMAN_SEVENTH = { maj7: 'maj7', 7: '7', m7: '7', 'm7♭5': 'ø7', '°7': '°7' };
+export function romanNumeral(chord, tonic, minorRef = false) {
+  const ref = minorRef ? naturalMinorScale(tonic) : majorScale(tonic);
+  const deg = (((chord.root.l - tonic.l) % 7) + 7) % 7;
+  let diff = (((pc(chord.root) - pc(ref[deg])) % 12) + 12) % 12;
+  if (diff > 6) diff -= 12;
+  const acc = diff < 0 ? '♭'.repeat(-diff) : '♯'.repeat(diff);
+  const base = chord.quality === 'min' || chord.quality === 'dim' ? ROMANS[deg].toLowerCase() : ROMANS[deg];
+  const tail = ROMAN_SEVENTH[chord.suffix] ?? { dim: '°', aug: '+' }[chord.quality] ?? '';
+  return acc + base + tail;
+}
+
+// ¿Todas las notas del acorde están en la escala? (por ejemplo, V/IV en tríada es el mismo I).
+export function isDiatonic(chord, scale) {
+  const set = new Set(scale.map(pc));
+  return chord.notes.every((n) => set.has(pc(n)));
+}
+
+// Grados que se pueden tonicizar: todos menos la tónica y el acorde disminuido.
+export function secondaryTargets(minor) {
+  return minor ? [0, 1, 2, 3, 4] : [1, 2, 3, 4, 5];
+}
+
+// Préstamos del modo paralelo, del más usado al menos usado.
+// En mayor: iv, ♭VII, ♭VI, ♭III, ii°, i, v. En menor: V, IV, I (picardía), ii, vii°, iii, vi.
+const BORROWED_MAJOR = [3, 6, 5, 2, 1, 0, 4];
+const BORROWED_MINOR = [4, 3, 0, 1, 6, 2, 5];
+export function borrowedTokens(minor) {
+  return minor ? BORROWED_MINOR.map((d) => `pM:${d}`) : BORROWED_MAJOR.map((d) => `pm:${d}`);
+}
+
+// Función de cada grado de la menor paralela: los préstamos más típicos (iv, ♭VI, ♭VII, ii°)
+// forman la familia de la "subdominante menor".
+const PARALLEL_MINOR_FN = ['tonica', 'subdominante', 'tonica', 'subdominante', 'dominante', 'subdominante', 'subdominante'];
+
+export const EXT_KINDS = {
+  sd: 'Dominante secundaria',
+  lt: 'Sensible secundaria',
+  pm: 'Prestado de la menor paralela',
+  pM: 'Prestado de la mayor paralela',
+};
+
+const TOKEN_RE = /^(sd|lt|pm|pM):([0-6])$/;
+export function isProgressionToken(t) {
+  return (Number.isInteger(t) && t >= 0 && t < 7) || (typeof t === 'string' && TOKEN_RE.test(t));
+}
+
+// Resuelve un elemento de la progresión en la tonalidad de la escala mayor dada.
+// Devuelve { chord, roman, fn, kind, target? }.
+export function progressionItem(scale, token, { seventh = false, minor = false } = {}) {
+  const tonic = minor ? scale[5] : scale[0];
+  if (Number.isInteger(token)) {
+    const info = minor ? MINOR_ROMAN[token] : DEGREES[token];
+    return { chord: diatonicChord(scale, token, seventh), roman: seventh ? info.roman7 : info.roman, fn: info.fn, kind: 'diatonic' };
+  }
+  const [, kind, ds] = token.match(TOKEN_RE);
+  const d = Number(ds);
+  if (kind === 'sd' || kind === 'lt') {
+    const chord = kind === 'sd' ? secondaryDominant(scale, d, seventh) : secondaryLeadingTone(scale, d, seventh);
+    const target = diatonicChord(scale, d);
+    const targetRoman = (minor ? MINOR_ROMAN[d] : DEGREES[d]).roman;
+    const head = kind === 'sd' ? (seventh ? 'V7' : 'V') : seventh ? (chord.suffix === '°7' ? 'vii°7' : 'viiø7') : 'vii°';
+    return { chord, roman: `${head}/${targetRoman}`, fn: 'dominante', kind, target };
+  }
+  const fromMinor = kind === 'pM';
+  // El cifrado romano se calcula antes de simplificar la ortografía (B𝄫 sigue siendo ♭VI).
+  const raw = diatonicChord(parallelScale(scale, fromMinor), d, seventh);
+  const fn = fromMinor ? DEGREES[d].fn : PARALLEL_MINOR_FN[d];
+  return { chord: tidy(raw, seventh), roman: romanNumeral(raw, tonic, minor), fn, kind };
+}

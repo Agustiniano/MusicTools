@@ -40,6 +40,14 @@
           <label class="check"><input type="checkbox" id="sevenths" /> Acordes con séptima</label>
           <label class="check" id="gb-wrap" hidden><input type="checkbox" id="use-gb" /> Escribir como G♭</label>
         </div>
+        <div class="wheel-options">
+          <span class="muted small-label" id="ext-label">Fuera de la ventana</span>
+          <div class="segmented" id="ext-mode" role="group" aria-labelledby="ext-label">
+            <button type="button" data-ext="none" aria-pressed="true">Nada</button>
+            <button type="button" data-ext="sec" aria-pressed="false">Dominantes secundarias</button>
+            <button type="button" data-ext="borrow" aria-pressed="false">Acordes prestados</button>
+          </div>
+        </div>
         <ul class="legend">
           <li><span class="dot tonica"></span>Tónica: reposo</li>
           <li><span class="dot subdominante"></span>Subdominante: movimiento</li>
@@ -71,6 +79,26 @@
           <tbody></tbody>
         </table>
         <p class="muted hint">Toca una fila para escuchar el acorde. Con <strong>+</strong> lo sumas a tu progresión.</p>
+      </div>
+
+      <div class="card">
+        <h2>Dominantes secundarias</h2>
+        <p class="muted hint">Un <strong>V/x</strong> («cinco de x») es el acorde dominante de otro grado de la tonalidad: por un momento trata a ese acorde como si fuera la tónica y lo prepara con tensión. Casi siempre su tercera es una nota de fuera de la escala, y por eso suena a «empujón» hacia el destino. En la rueda están a la derecha de la ventana y cada flecha apunta al acorde al que resuelven.</p>
+        <table class="chords" id="sec-table">
+          <thead><tr><th>Grado</th><th>Acorde</th><th>Notas</th><th>Resuelve a</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <label class="check lt-check"><input type="checkbox" id="show-lt" /> Incluir las sensibles secundarias (vii°/x): el acorde disminuido medio tono abajo del destino.</label>
+      </div>
+
+      <div class="card">
+        <h2>Acordes prestados</h2>
+        <p class="muted hint" id="borrow-hint"></p>
+        <table class="chords" id="borrow-table">
+          <thead><tr><th>Grado</th><th>Acorde</th><th>Notas</th><th>Función</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted hint">El intercambio modal mezcla los dos modos sin cambiar de tónica. En mayor, los préstamos más usados (iv, ♭VI, ♭VII y ii°) forman la familia de la <em>subdominante menor</em>: dan un color más oscuro antes de volver al I.</p>
       </div>
 
       <div class="card">
@@ -136,6 +164,9 @@ Dm7 G7 Cmaj7</textarea>
           <li><strong>La ventana</strong> de arriba queda fija. Gira la rueda (arrastrando, con los botones o con las flechas del teclado) y la ventana te muestra los siete acordes de la tonalidad: I, ii, iii, IV, V, vi y vii°.</li>
           <li>La forma de la ventana nunca cambia: por eso las mismas relaciones valen en las doce tonalidades. <em>Transportar</em> es simplemente girar la rueda y leer los mismos grados.</li>
           <li>En modo <strong>menor relativa</strong> se usan los mismos siete acordes, pero el centro pasa al vi, que ahora se llama i.</li>
+          <li>Con <strong>Dominantes secundarias</strong>, la rueda muestra a la derecha de la ventana el acorde mayor que está una quinta arriba de cada grado (un paso en sentido horario desde su fundamental). Las flechas indican hacia dónde resuelve cada uno.</li>
+          <li>Con <strong>Acordes prestados</strong> aparece una segunda ventana punteada: la de la tonalidad paralela (misma tónica, otro modo). Desde mayor está tres pasos hacia los bemoles; desde menor, tres pasos hacia los sostenidos. Sus acordes se pueden mezclar con los de la tonalidad.</li>
+          <li>Todo lo que sumes a <strong>Mi progresión</strong>, también los acordes de fuera de la tonalidad, se guarda por grados y se transporta al girar la rueda.</li>
         </ol>
         <p class="muted">Herramienta inspirada en el concepto de la <em>Chord Wheel</em> de Jim Fleser. Diseño, textos y código propios.</p>
       </details>

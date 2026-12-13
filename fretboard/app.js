@@ -142,7 +142,7 @@ function scene() {
     } else {
       if (quiz.wrong) dots.set(key(quiz.wrong.s, quiz.wrong.f), { cls: 'wrong', label: chromName((st[quiz.wrong.s] + quiz.wrong.f) % 12) });
       if (quiz.answered) {
-        for (const f of F.fretsOf(st, q.string, q.pc, fc)) dots.set(key(q.string, f), { cls: 'right', label: chromName(q.pc) });
+        for (const f of F.fretsOf(st, q.string, q.pc, qMaxFret())) dots.set(key(q.string, f), { cls: 'right', label: chromName(q.pc) });
       }
     }
   }
@@ -603,7 +603,7 @@ function answerFind(s, f) {
   const ok = (st[s] + f) % 12 === q.pc;
   quiz.answered = { ok };
   if (!ok) quiz.wrong = { s, f };
-  const frets = F.fretsOf(st, q.string, q.pc, state.frets);
+  const frets = F.fretsOf(st, q.string, q.pc, qMaxFret());
   finish(ok, ok
     ? `${chromName(q.pc)} está en ${frets.length > 1 ? 'los trastes' : 'el traste'} ${frets.join(' y ')} de esa cuerda.`
     : `Tocaste ${chromName((st[s] + f) % 12)}. ${chromName(q.pc)} está en ${frets.length > 1 ? 'los trastes' : 'el traste'} ${frets.join(' y ')}.`);
